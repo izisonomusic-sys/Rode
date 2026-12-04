@@ -49,12 +49,77 @@ function selectCountry(button,flow='deposit'){const country=button.dataset.count
 function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider}
 function setAmount(value,button){$('deposit-amount').value=value;document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'));button.classList.add('selected')}
 function clearAmountPreset(){document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'))}
-async function continueDeposit(){const amount=Number($('deposit-amount').value),phone=$('deposit-phone').value.trim();if(selectedCountry!=='Togo'){setMessage('deposit-message','Les paiements dans ce pays ne sont pas encore activés.');return}if(!phone){setMessage('deposit-message','Veuillez saisir le numéro de votre portefeuille.');return}if(!Number.isFinite(amount)||amount<3000){setMessage('deposit-message','Dépôt minimum : 3 000 FCFA.');return}if(!/^[+0-9 ()-]{7,20}$/.test(phone)){setMessage('deposit-message','Vérifiez le numéro du portefeuille.');return}const {data,error}=await client.rpc('create_deposit_request',{p_amount:amount,p_provider:selectedProvider,p_phone:phone});if(error){setMessage('deposit-message',error.message);return}if($('payment-amount'))$('payment-amount').textContent=money(amount);if($('payment-provider'))$('payment-provider').textContent=selectedProvider;if($('payment-phone'))$('payment-phone').textContent=phone;if($('payment-note-text'))$('payment-note-text').textContent='Demande enregistrée (réf. '+data+'). Le solde sera crédité uniquement après confirmation réelle du prestataire.';showPage('payment')}
-
-async function submitWithdrawal(){const amount=Number($('withdraw-amount').value);if(!Number.isFinite(amount)||amount<2000){setMessage('withdraw-message','Retrait minimum : 2 000 FCFA.');return}const {data:account,error:accountError}=await client.from('payout_accounts').select('country_code').maybeSingle();if(accountError||!account){setMessage('withdraw-message','Enregistrez d’abord vos coordonnées de réception dans la rubrique Banque.');return}if(account.country_code!=='TG'){setMessage('withdraw-message','Les retraits ne sont pas encore activés dans ce pays.');return}const {data,error}=await client.rpc('request_withdrawal',{p_amount:amount});if(error){setMessage('withdraw-message',error.message);return}setMessage('withdraw-message','Demande enregistrée. Le montant est réservé. Référence : '+data,'success');await loadDashboard();await loadWithdrawalHistory()}
+async function continueDeposit(){
+ const amount=Number($('deposit-amount').value),phone=$('deposit-phone').value.trim();
+ const first=$('deposit-first-name').value.trim(),last=$('deposit-last-name').value.trim(),email=$('deposit-email').value.trim();
+ if(!client){setMessage('deposit-message','Connexion à Supabase indisponible.');return}
+ if(selectedCountry!=='Togo'){setMessage('deposit-message','Pour le premier lancement Live, sélectionnez Togo.');return}
+ if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000 FCFA.');return}
+ if(first.length<2||last.length<2){setMessage('deposit-message','Saisissez votre prénom et votre nom.');return}
+ if(!/^\\S+@\\S+\\.\\S+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide.');return}
+ if(!/^[+0-9 ()-]{7,20}$/.test(phone)){setMessage('deposit-message','Vérifiez le numéro du portefeuille.');return}
+ const button=document.querySelector('#page-deposit button[onclick="continueDeposit()"]');if(button)button.disabled=true;
+ setMessage('deposit-message','Connexion sécurisée à SasPay…');
+ try{
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,country:'TG',phone,first_name:first,last_name:last,email}});
+  if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  if($('payment-amount'))$('payment-amount').textContent=money(amount);
+  if($('payment-provider'))$('payment-provider').textContent=selectedProvider;
+  if($('payment-phone'))$('payment-phone').textContent=phone;
+  if($('payment-note-text'))$('payment-note-text').textContent=data.checkout_url?'SasPay demande une page de paiement sécurisée.':'Demande envoyée à SasPay. Vérifiez votre téléphone et confirmez le paiement. Votre solde sera crédité après vérification du statut.';
+  window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST=data.request_id;
+  showPage('payment');
+  if(data.checkout_url){window.open(data.checkout_url,'_blank','noopener');}else{showToast('Demande de paiement envoyée. Consultez votre téléphone.')}
+ }catch(e){setMessage('deposit-message',e.message||'Impossible de contacter SasPay.')}
+ finally{if(button)button.disabled=false}
+}
+async function verifyDepositStatus(){
+ const id=window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST;if(!id){showToast('Aucune demande de dépôt active.');return}
+ const button=$('verify-deposit-button');if(button)button.disabled=true;
+ if($('payment-note-text'))$('payment-note-text').textContent='Vérification du paiement auprès de SasPay…';
+ try{
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'verify_payment',request_id:id}});
+  if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  if(data.status==='SUCCESS'){if($('payment-note-text'))$('payment-note-text').textContent='Paiement confirmé. Votre portefeuille a été crédité.';showToast('Dépôt confirmé.');await loadDashboard();}
+  else if($('payment-note-text'))$('payment-note-text').textContent=data.status==='FAILED'?'Le paiement a échoué. Aucun montant n’a été crédité.':'Paiement en attente. Confirmez sur votre téléphone puis vérifiez à nouveau.';
+ }catch(e){if($('payment-note-text'))$('payment-note-text').textContent=e.message||'Vérification momentanément indisponible.'}
+ finally{if(button)button.disabled=false}
+}
+async function submitWithdrawal(){
+ const amount=Number($('withdraw-amount').value);
+ if(!Number.isSafeInteger(amount)||amount<2000){setMessage('withdraw-message','Retrait minimum : 2 000 FCFA.');return}
+ const button=document.querySelector('#page-withdraw button[onclick="submitWithdrawal()"]');if(button)button.disabled=true;
+ setMessage('withdraw-message','Transmission sécurisée de la demande à SasPay…');
+ try{
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payout',amount}});
+  if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  setMessage('withdraw-message','Demande transmise à SasPay. Statut : '+(data.status||'PENDING')+'. Référence : '+data.payout_id,'success');
+  await loadDashboard();await loadWithdrawalHistory();
+ }catch(e){setMessage('withdraw-message',e.message||'Impossible de transmettre le retrait à SasPay.')}
+ finally{if(button)button.disabled=false}
+}
 async function loadPayoutAccount(){if(!client)return;const {data,error}=await client.from('payout_accounts').select('country_code,recipient_name,provider,phone_number,updated_at').maybeSingle();if(error){console.error(error);return}const summary=data?'<div class="profile-line"><span>Titulaire</span><b>'+escapeHTML(data.recipient_name)+'</b></div><div class="profile-line"><span>Pays</span><b>'+escapeHTML(data.country_code)+'</b></div><div class="profile-line"><span>Opérateur</span><b>'+escapeHTML(data.provider)+'</b></div><div class="profile-line"><span>Numéro</span><b>'+escapeHTML(data.phone_number)+'</b></div>':'Aucun compte enregistré.';if($('payout-account-summary'))$('payout-account-summary').innerHTML=summary;if($('withdraw-payout-summary'))$('withdraw-payout-summary').innerHTML=summary;if(data){if($('payout-country'))$('payout-country').value=data.country_code;if($('payout-name'))$('payout-name').value=data.recipient_name;if($('payout-provider'))$('payout-provider').value=data.provider;if($('payout-phone'))$('payout-phone').value=data.phone_number}}
 async function savePayoutAccount(){const country=$('payout-country').value,name=$('payout-name').value.trim(),provider=$('payout-provider').value,phone=$('payout-phone').value.trim();if(country!=='TG'){setMessage('payout-account-message','Ce pays n’est pas encore activé pour les retraits.');return}if(name.length<3){setMessage('payout-account-message','Saisissez le nom complet du titulaire.');return}if(!/^[+0-9 ()-]{7,20}$/.test(phone)||phone.replace(/\D/g,'').length<8){setMessage('payout-account-message','Vérifiez le numéro Mobile Money.');return}const button=$('save-payout-account');button.disabled=true;const {data:{user}}=await client.auth.getUser();const {error}=await client.from('payout_accounts').upsert({user_id:user.id,country_code:country,recipient_name:name,provider,phone_number:phone,updated_at:new Date().toISOString()},{onConflict:'user_id'});button.disabled=false;if(error){setMessage('payout-account-message',error.message);return}setMessage('payout-account-message','Coordonnées enregistrées avec succès.','success');await loadPayoutAccount()}
-async function loadWithdrawalHistory(){const {data:{user}}=await client.auth.getUser();if(!user)return;const {data,error}=await client.from('withdrawal_requests').select('amount,status,provider,recipient_name,country_code,created_at,resolved_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);if(error){console.error(error);return}const box=$('withdraw-history');if(box)box.innerHTML=(data||[]).map(x=>{const done=x.status==='approved',rejected=x.status==='rejected';const current=done||rejected?2:1;const step=(n,label)=>'<div class="withdraw-step '+(current>=n?'is-done':'')+(rejected&&n===2?' is-rejected':'')+'"><i>'+(current>=n?(rejected&&n===2?'!':'✓'):n)+'</i><span>'+label+'</span></div>';return '<article class="withdraw-timeline-card"><div class="withdraw-timeline-head"><b>'+escapeHTML(money(x.amount))+'</b><small>'+escapeHTML(new Date(x.created_at).toLocaleString('fr-FR'))+'</small></div><div class="withdraw-steps">'+step(0,'Demande envoyée')+step(1,'Retrait en attente')+step(2,rejected?'Demande refusée':'Retrait validé')+'</div><p>Compte : '+escapeHTML(x.recipient_name||'Compte enregistré')+' · '+escapeHTML(x.provider||'')+'</p></article>'}).join('')||'<div class="empty-state">Aucune demande enregistrée.</div>'}
+async function loadWithdrawalHistory(){
+ const {data:{user}}=await client.auth.getUser();if(!user)return;
+ const {data,error}=await client.from('withdrawal_requests').select('id,amount,status,provider,recipient_name,country_code,created_at,resolved_at,saspay_payout_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+ if(error){console.error(error);return}
+ const box=$('withdraw-history');
+ if(box)box.innerHTML=(data||[]).map(x=>{
+  const done=x.status==='approved',rejected=x.status==='rejected',pending=!done&&!rejected;
+  const current=done||rejected?2:1;
+  const step=(n,label)=>'<div class="withdraw-step '+(current>=n?'is-done':'')+(rejected&&n===2?' is-rejected':'')+'"><i>'+(current>=n?(rejected&&n===2?'!':'✓'):n)+'</i><span>'+label+'</span></div>';
+  return '<article class="withdraw-timeline-card"><div class="withdraw-timeline-head"><b>'+escapeHTML(money(x.amount))+'</b><small>'+escapeHTML(new Date(x.created_at).toLocaleString('fr-FR'))+'</small></div><div class="withdraw-steps">'+step(0,'Demande envoyée')+step(1,'Retrait transmis à SasPay')+step(2,rejected?'Retrait échoué':'Retrait confirmé')+'</div><p>Compte : '+escapeHTML(x.recipient_name||'Compte enregistré')+' · '+escapeHTML(x.provider||'')+'</p>'+(pending&&x.saspay_payout_id?'<button class="btn btn-ghost btn-block" onclick="verifyPayoutStatus(\''+escapeHTML(x.id)+'\')">Vérifier le statut du retrait</button>':'')+'</article>';
+ }).join('')||'<div class="empty-state">Aucune demande enregistrée.</div>';
+}
+async function verifyPayoutStatus(requestId){
+ try{
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'verify_payout',request_id:requestId}});
+  if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  showToast(data.status==='SUCCESS'?'Retrait confirmé.':data.status==='FAILED'?'Retrait échoué. Le montant a été restitué.':'Retrait toujours en attente.');
+  await loadDashboard();await loadWithdrawalHistory();
+ }catch(e){showToast(e.message||'Vérification du retrait impossible.')}
+}
 async function loadTeam(){if(!client)return;const {data:summary,error}=await client.rpc('my_referral_summary');if(error){console.error(error);return}const x=summary?.[0]||{};if($('team-invited'))$('team-invited').textContent=x.invited_total||0;if($('team-active'))$('team-active').textContent=x.invited_with_deposit||0;if($('team-commissions'))$('team-commissions').textContent=money(x.commissions_total||0);const {data:members,error:memberError}=await client.rpc('my_referral_members');if(memberError){console.error(memberError);return}if($('referral-members'))$('referral-members').innerHTML=(members||[]).map(m=>'<div class="profile-line"><span>'+escapeHTML(m.member_label)+'</span><b>'+(m.first_deposit_completed_at?'Premier dépôt effectué':'En attente du premier dépôt')+'</b></div>').join('')||'Aucun filleul pour le moment.';const {data:{user}}=await client.auth.getUser();const {data:commissions}=await client.from('referral_commissions').select('amount,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);if($('commission-history'))$('commission-history').innerHTML=(commissions||[]).map(m=>'<div class="profile-line"><span>Prime de parrainage · '+escapeHTML(new Date(m.created_at).toLocaleDateString('fr-FR'))+'</span><b>'+escapeHTML(money(m.amount))+'</b></div>').join('')||'Aucune commission enregistrée.'}
 async function copyReferral(){const value=$('my-referral-code')?.textContent||'';if(!value||value==='—')return showToast('Votre code sera disponible après chargement du profil.');try{await navigator.clipboard.writeText(value);showToast('Code copié.')}catch(e){showToast('Copie non disponible sur ce navigateur.')}}
 async function shareReferral(){const url=$('my-referral-link')?.textContent||'';if(!url||url==='—')return showToast('Votre lien sera disponible après chargement du profil.');if(navigator.share){try{await navigator.share({title:'Invitation NOVESTRA',text:'Rejoignez mon réseau NOVESTRA.',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);showToast('Lien d’invitation copié.')}catch(e){showToast(url)}}}
