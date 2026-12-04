@@ -56,7 +56,7 @@ async function continueDeposit(){
  if(selectedCountry!=='Togo'){setMessage('deposit-message','Pour le premier lancement Live, sélectionnez Togo.');return}
  if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000 FCFA.');return}
  if(first.length<2||last.length<2){setMessage('deposit-message','Saisissez votre prénom et votre nom.');return}
- if(!/^\\S+@\\S+\\.\\S+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide.');return}
+ if(!/^\S+@\S+\.\S+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide.');return}
  if(!/^[+0-9 ()-]{7,20}$/.test(phone)){setMessage('deposit-message','Vérifiez le numéro du portefeuille.');return}
  const button=document.querySelector('#page-deposit button[onclick="continueDeposit()"]');if(button)button.disabled=true;
  setMessage('deposit-message','Connexion sécurisée à SasPay…');
