@@ -73,8 +73,7 @@ async function saveAdminProject(){
  }catch(e){setMessage('admin-project-message',e.message||'Impossible d’enregistrer le projet.');}finally{b.disabled=false;}
 }
 
-async function renderOffers(){const box=$('offers-list');if(!box)return;box.innerHTML='<div class="empty-state">Chargement…</div>';const rows=await fetchProducts();box.innerHTML=rows.length?rows.map(projectCard).join(''):'<div class="empty-state">Aucune offre vérifiée n’est disponible actuellement.</div>'}
-function filterSector(sector,button){currentSector=sector;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));button.classList.add('active');renderSector(sector)}
+async function filterSector(sector,button){currentSector=sector;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));button.classList.add('active');renderSector(sector)}
 async function renderOffers(){const box=$('offers-list');if(!box)return;box.innerHTML='<div class="empty-state">Chargement…</div>';const rows=await fetchProducts();box.innerHTML=rows.length?rows.map(projectCard).join(''):'<div class="empty-state">Aucune offre vérifiée n’est disponible actuellement.</div>'}
 // selectedWithdrawalCountry is initialized with the other page state above.
 function toggleCountryPicker(menuId){const menu=$(menuId);if(!menu)return;const opening=menu.classList.contains('hidden');document.querySelectorAll('.country-menu').forEach(x=>x.classList.add('hidden'));menu.classList.toggle('hidden',!opening);const trigger=menu.parentElement.querySelector('.country-trigger');if(trigger)trigger.setAttribute('aria-expanded',String(opening))}
