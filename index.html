@@ -6,9 +6,9 @@
 <title>NOVESTRA — Espace membre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><link rel="stylesheet" href="style.css?v=20261204-4">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=20261204-4"></script>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><link rel="stylesheet" href="style.css?v=20261204-5">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=20261204-5"></script>
+<link rel="manifest" href="manifest.webmanifest?v=20261204-5"><link rel="apple-touch-icon" href="icons/icon-192.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body>
 <div class="app-shell" id="app">
 <header class="topbar">
@@ -41,7 +41,7 @@
  <div class="action-grid">
   <button class="action-tile tile-deposit" onclick="guardPage('deposit')"><span class="tile-icon">↓</span><b>Déposer</b><small>Recharger le compte</small></button>
   <button class="action-tile tile-withdraw" onclick="guardPage('withdraw')"><span class="tile-icon">↑</span><b>Retirer</b><small>Demande de retrait</small></button>
-  <button class="action-tile tile-history" onclick="guardPage('wallet')"><span class="tile-icon">◷</span><b>Récompenses</b><small>Bonus et gains journaliers</small></button>
+  <button class="action-tile tile-history" onclick="guardPage('activity')"><span class="tile-icon">✦</span><b>Activité</b><small>Récompenses et gains journaliers</small></button>
   <button class="action-tile tile-team" onclick="guardPage('team')"><span class="tile-icon">♧</span><b>Mon équipe</b><small>Inviter des membres</small></button>
  </div>
  <button class="support-banner" onclick="showToast('Le support NOVESTRA sera bientôt disponible.')"><span class="support-icon">?</span><span><b>Besoin d’aide ?</b><small>Notre équipe est à votre écoute.</small></span><strong>›</strong></button>
@@ -200,7 +200,7 @@
 </nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
-<script src="script.js?v=20261204-4"></script>
+<script src="script.js?v=20261204-5"></script>
 <div id="community-welcome" class="community-modal hidden" role="dialog" aria-modal="true" aria-labelledby="community-title"><div class="community-card"><button class="community-close" type="button" aria-label="Fermer" onclick="closeCommunityWelcome()">×</button><span class="community-mark">N</span><h2 id="community-title">Bienvenue chez NOVESTRA !</h2><p>Votre compte a été créé avec succès. Retrouvez bientôt nos actualités et notre communauté.</p><button type="button" class="community-btn whatsapp" onclick="showToast('Le lien WhatsApp sera ajouté prochainement.')">Rejoindre WhatsApp</button><button type="button" class="community-btn telegram" onclick="showToast('Le lien Telegram sera ajouté prochainement.')">Rejoindre Telegram</button><button type="button" class="community-later" onclick="closeCommunityWelcome()">Plus tard</button></div></div>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=5',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=6',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
 </body></html>
