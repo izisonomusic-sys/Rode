@@ -40,8 +40,6 @@
 <section id="page-dashboard" class="page hidden member-page">
  <div class="welcome-row"><div><span class="eyebrow">VOTRE ESPACE PERSONNEL</span><h1>Bonjour, <em id="welcome-name">membre</em> 👋</h1><p>Voici un aperçu de votre activité.</p></div><span class="status-pill"><i></i> Compte actif</span></div>
  <div class="promo-card"><div class="promo-copy"><span class="promo-kicker">BIENVENUE CHEZ NOVESTRA</span><h2>Faites grandir<br>vos ambitions.</h2><p>Retrouvez vos services et suivez votre espace en un seul endroit.</p><button class="promo-btn" onclick="guardPage('shop')">Découvrir les offres <b>→</b></button></div><div class="promo-art"><span class="orb orb-one"></span><span class="orb orb-two"></span><div class="art-mark">N</div></div></div>
- <div class="section-title"><div><span class="eyebrow">VOTRE COMPTE</span><h2>Vue d’ensemble</h2></div><button class="link-btn" onclick="guardPage('profil')">Mon profil →</button></div>
- <div class="balance-panel"><div class="balance-top"><span><i class="wallet-icon">▣</i> SOLDE DISPONIBLE</span><button class="eye-btn" onclick="toggleBalance()">◉</button></div><strong id="balance">0 FCFA</strong><div class="balance-bottom"><span>Portefeuille NOVESTRA</span><span class="balance-chip">● Sécurisé</span></div></div>
  <div class="action-grid">
   <button class="action-tile tile-deposit" onclick="guardPage('deposit')"><span class="tile-icon">↓</span><b>Déposer</b><small>Recharger le compte</small></button>
   <button class="action-tile tile-withdraw" onclick="guardPage('withdraw')"><span class="tile-icon">↑</span><b>Retirer</b><small>Demande de retrait</small></button>
@@ -55,7 +53,7 @@
 </section>
 <section id="page-shop" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">CATALOGUE NOVESTRA</span><h1>Nos <em>projets</em></h1><p>Explorez les secteurs et les projets disponibles.</p></div>
- <div class="feature-banner shop-banner"><span class="banner-icon">✦</span><div><b>Explorez nos domaines</b><small>Énergie, industrie et technologie.</small></div></div>
+ <div class="sector-hero"><div class="sector-hero-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="sector-hero-copy"><span>INVESTIR • CONSTRUIRE • PROSPÉRER</span><h2>L’énergie de demain<br>se construit aujourd’hui.</h2><p>Découvrez les projets qui accompagnent la transition et l’innovation.</p></div><div class="sector-hero-glow"></div></div>
  <div class="filter-row"><button class="filter active" onclick="filterSector('tous',this)">Tout</button><button class="filter" onclick="filterSector('energie',this)">Énergie</button><button class="filter" onclick="filterSector('industrie',this)">Industrie</button><button class="filter" onclick="filterSector('technologie',this)">Technologie</button></div>
  <div id="sector-results" class="catalog-grid"><div class="empty-state">Chargement du catalogue…</div></div>
 </section>
@@ -66,7 +64,7 @@
 </section>
 <section id="page-wallet" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">MON ESPACE FINANCIER</span><h1>Mon <em>portefeuille</em></h1><p>Consultez votre solde et vos mouvements.</p></div>
- <div class="balance-panel"><div class="balance-top"><span>▣ SOLDE DISPONIBLE</span></div><strong id="wallet-balance">0 FCFA</strong><div class="balance-bottom"><span>Portefeuille NOVESTRA</span><span class="balance-chip">● Sécurisé</span></div></div>
+ 
  <div class="wallet-action-row"><button onclick="guardPage('deposit')"><span>↓</span> Déposer</button><button onclick="guardPage('withdraw')"><span>↑</span> Retirer</button></div>
  <div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Historique</h2></div></div><div id="transaction-history" class="list-card empty-state">Aucune opération enregistrée.</div>
 </section>
@@ -87,24 +85,32 @@
 <section id="page-payment" class="page hidden member-page">
  <div class="page-heading"><button class="back-inline" onclick="showPage('deposit')">← Retour</button><span class="eyebrow">PAIEMENT SÉCURISÉ</span><h1>Confirmer le <em>paiement</em></h1><p>Vérifiez les informations avant de continuer.</p></div>
  <div class="payment-card"><span class="eyebrow">MONTANT À RECHARGER</span><strong id="payment-amount">0 FCFA</strong><div class="payment-detail"><span>Opérateur</span><b id="payment-provider">TMoney</b></div><div class="payment-detail"><span>Numéro</span><b id="payment-phone">—</b></div><div class="payment-detail"><span>Compte crédité</span><b>NOVESTRA</b></div></div>
- <div class="payment-note"><span>ⓘ</span> La passerelle de paiement n’est pas encore activée. Cette étape est une prévisualisation et ne déclenche aucune transaction.</div>
- <button class="btn btn-primary btn-block" onclick="showToast('Paiement indisponible : le prestataire n’est pas encore activé.')">Valider et recharger</button>
+ <div class="payment-note"><span>ⓘ</span><span id="payment-note-text">Votre demande est enregistrée. Le solde sera crédité uniquement après confirmation réelle du prestataire.</span></div>
+ <button class="btn btn-primary btn-block" onclick="showToast('Votre demande reste en attente de confirmation du paiement.')">Voir le statut de ma demande</button>
  <button class="btn btn-ghost btn-block" onclick="showPage('deposit')">Modifier les informations</button>
 </section>
 <section id="page-withdraw" class="page hidden member-page">
- <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Consultez les informations de votre portefeuille.</p></div>
- <div class="balance-panel"><div class="balance-top"><span>SOLDE DISPONIBLE</span></div><strong id="withdraw-balance">0 FCFA</strong></div>
- <div class="form-card"><div class="notice-box"><b>Retraits temporairement indisponibles</b><p>Le circuit de paiement et les contrôles nécessaires sont en cours de validation. Aucune demande ne sera envoyée depuis cette page.</p></div><h3>Historique des demandes</h3><div id="withdraw-history" class="empty-state">Aucune demande enregistrée.</div></div>
+ <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Retrait minimum : 2 000 FCFA.</p></div>
+ <div class="deposit-summary"><span>Solde disponible</span><strong id="withdraw-balance">0 FCFA</strong></div>
+ <div class="form-card"><label for="withdraw-provider">Opérateur de réception</label><select id="withdraw-provider" class="field"><option value="TMoney">TMoney</option><option value="Moov Money">Moov Money</option></select>
+ <label for="withdraw-phone">Numéro de réception</label><input id="withdraw-phone" class="field" inputmode="tel" placeholder="Numéro Mobile Money" required>
+ <label for="withdraw-amount">Montant (FCFA)</label><input id="withdraw-amount" class="field" type="number" min="2000" placeholder="Minimum 2 000" required>
+ <div class="payment-note"><span>ⓘ</span> Le montant sera réservé sur votre solde jusqu’à validation de la demande.</div>
+ <button class="btn btn-primary btn-block" onclick="submitWithdrawal()">Envoyer la demande →</button><p id="withdraw-message" class="notice" role="status"></p></div>
+ <div class="section-title"><div><span class="eyebrow">SUIVI</span><h2>Historique des demandes</h2></div></div><div id="withdraw-history" class="list-card empty-state">Aucune demande enregistrée.</div>
 </section>
 <section id="page-team" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">COMMUNAUTÉ NOVESTRA</span><h1>Mon <em>équipe</em></h1><p>Invitez vos proches à découvrir NOVESTRA.</p></div>
- <div class="team-hero"><div class="team-icon">♧</div><span>VOTRE CODE PERSONNEL</span><strong id="my-referral-code">—</strong><button onclick="copyReferral()">Copier le code</button></div>
+ <div class="team-stats"><div class="team-stat"><strong id="team-invited">0</strong><small>Filleuls invités</small></div><div class="team-stat"><strong id="team-active">0</strong><small>Avec premier dépôt</small></div><div class="team-stat"><strong id="team-commissions">0 FCFA</strong><small>Commissions gagnées</small></div></div><div class="team-hero"><div class="team-icon">♧</div><span>VOTRE CODE PERSONNEL</span><strong id="my-referral-code">—</strong><button onclick="copyReferral()">Copier le code</button></div>
  <div class="form-card"><div class="section-title"><div><span class="eyebrow">INVITATION</span><h2>Votre lien de parrainage</h2></div></div><p class="muted">Partagez ce lien pour inviter une personne à créer son compte.</p><div id="my-referral-link" class="referral-link">—</div><button class="btn btn-primary btn-block" onclick="shareReferral()">Partager mon invitation →</button></div>
- <div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Mes commissions</h2></div></div><div id="commission-history" class="list-card empty-state">Aucune commission enregistrée.</div>
+ <div class="section-title"><div><span class="eyebrow">VOTRE ÉQUIPE</span><h2>Mes filleuls</h2></div></div><div id="referral-members" class="list-card empty-state">Chargement…</div><div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Mes commissions</h2></div></div><div id="commission-history" class="list-card empty-state">Aucune commission enregistrée.</div>
 </section>
 <section id="page-profil" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">PARAMÈTRES PERSONNELS</span><h1>Mon <em>profil</em></h1><p>Gérez les informations de votre compte.</p></div>
  <div class="profile-hero"><div class="profile-avatar" id="profile-avatar">N</div><h2 id="profile-phone">Membre NOVESTRA</h2><span class="member-badge">✦ Membre NOVESTRA</span></div>
+ <div class="balance-panel profile-balance"><div class="balance-top"><span>▣ SOLDE DISPONIBLE</span><button class="eye-btn" onclick="toggleBalance()">◉</button></div><strong id="profile-balance">0 FCFA</strong><div class="balance-bottom"><span>Portefeuille NOVESTRA</span><span class="balance-chip">● Sécurisé</span></div></div>
+ <div class="wallet-action-row"><button onclick="guardPage('deposit')"><span>↓</span> Déposer</button><button onclick="guardPage('withdraw')"><span>↑</span> Retirer</button></div>
+ <div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Historique financier</h2></div></div><div id="profile-history" class="list-card empty-state">Chargement…</div>
  <div class="form-card profile-details"><div class="profile-line"><span>Numéro de téléphone</span><b id="profile-phone-value">—</b></div><div class="profile-line"><span>Code de parrainage</span><b id="profile-code">—</b></div><div class="profile-line"><span>Statut du compte</span><b class="green-text">Actif</b></div><button class="profile-option" onclick="guardPage('wallet')"><span class="option-icon">▣</span><span><b>Mon portefeuille</b><small>Solde et historique</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Le centre d’aide sera bientôt disponible.')"><span class="option-icon">?</span><span><b>Centre d’aide</b><small>Assistance NOVESTRA</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Les paramètres de sécurité seront bientôt disponibles.')"><span class="option-icon">⌑</span><span><b>Sécurité</b><small>Protection du compte</small></span><strong>›</strong></button><button class="btn btn-danger btn-block" onclick="logout()">Se déconnecter <span>↗</span></button></div>
 </section>
 </main>
