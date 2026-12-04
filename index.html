@@ -85,8 +85,8 @@
 <section id="page-payment" class="page hidden member-page">
  <div class="page-heading"><button class="back-inline" onclick="showPage('deposit')">← Retour</button><span class="eyebrow">PAIEMENT SÉCURISÉ</span><h1>Confirmer le <em>paiement</em></h1><p>Vérifiez les informations avant de continuer.</p></div>
  <div class="payment-card"><span class="eyebrow">MONTANT À RECHARGER</span><strong id="payment-amount">0 FCFA</strong><div class="payment-detail"><span>Opérateur</span><b id="payment-provider">TMoney</b></div><div class="payment-detail"><span>Numéro</span><b id="payment-phone">—</b></div><div class="payment-detail"><span>Compte crédité</span><b>NOVESTRA</b></div></div>
- <div class="payment-note"><span>ⓘ</span> La passerelle de paiement n’est pas encore activée. Cette étape est une prévisualisation et ne déclenche aucune transaction.</div>
- <button class="btn btn-primary btn-block" onclick="showToast('Paiement indisponible : le prestataire n’est pas encore activé.')">Valider et recharger</button>
+ <div class="payment-note"><span>ⓘ</span><span id="payment-note-text">Votre demande est enregistrée. Le solde sera crédité uniquement après confirmation réelle du prestataire.</span></div>
+ <button class="btn btn-primary btn-block" onclick="showToast('Votre demande reste en attente de confirmation du paiement.')">Voir le statut de ma demande</button>
  <button class="btn btn-ghost btn-block" onclick="showPage('deposit')">Modifier les informations</button>
 </section>
 <section id="page-withdraw" class="page hidden member-page">
