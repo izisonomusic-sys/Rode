@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b4f6c">
+  <title>NOVESTRA - Plateforme</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+<div class="app-container" id="app">
+  <div id="page-accueil" class="page fade-in">
+    <div class="hero-section">
+      <div class="hero-icon">⚙️</div>
+      <h1 class="hero-title">NOVA</h1>
+      <p class="hero-subtitle">ÉNERGIE • PÉTROLE • MACHINES</p>
+      <div class="badges"><span class="badge">⭐ Plateforme 2026</span><span class="badge">💎 Premium</span><span class="badge">🕒 Support 24/7</span></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">2 000 F</div><div class="stat-label">Bonus d'inscription</div></div>
+        <div class="stat-card"><div class="stat-value">700 F</div><div class="stat-label">Retrait min.</div></div>
+        <div class="stat-card"><div class="stat-value">3 000 F</div><div class="stat-label">Dépôt min.</div></div>
+      </div>
+    </div>
+    <div class="card text-center">
+      <h3 style="margin-bottom:10px;">Bienvenue chez NOVA</h3>
+      <p style="font-size:14px;color:var(--text-gray);margin-bottom:20px;">Investissez dans l'énergie de demain. Découvrez nos services pétroliers, solaires et nos solutions de leasing de machines.</p>
+      <button class="btn btn-primary" onclick="showPage('auth')">Rejoindre la plateforme</button>
+    </div>
+  </div>
+
+  <div id="page-auth" class="page hidden fade-in">
+    <div style="padding:40px 20px;text-align:center;"><h2 style="color:var(--blue);font-size:24px;">Bienvenue</h2><p style="color:var(--text-gray);margin-top:5px;margin-bottom:30px;">Connectez-vous ou créez un compte</p></div>
+    <div class="card">
+      <div class="form-group"><label class="form-label" for="login-phone">Numéro de téléphone</label><input id="login-phone" type="tel" class="form-control" placeholder="+228 90 00 00 00" autocomplete="tel"></div>
+      <div class="form-group"><label class="form-label" for="login-password">Mot de passe</label><input id="login-password" type="password" class="form-control" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn btn-primary" id="login-button" onclick="login()">Se connecter</button>
+      <hr style="margin:20px 0;border:0;border-top:1px solid #eee;">
+      <button class="btn btn-secondary" onclick="showPage('register')">Créer un compte</button>
+      <p id="auth-message" class="notice" role="status"></p>
+    </div>
+  </div>
+
+  <div id="page-register" class="page hidden fade-in">
+    <div style="padding:30px 20px 10px;text-align:center;"><h2 style="color:var(--blue);font-size:24px;">Créer un compte</h2><p style="color:var(--text-gray);margin-top:5px;margin-bottom:20px;">Rejoignez NOVA</p></div>
+    <div class="card">
+      <div class="form-group"><label class="form-label" for="register-phone">Numéro de téléphone</label><input id="register-phone" type="tel" class="form-control" placeholder="+228 90 00 00 00" autocomplete="tel"></div>
+      <div class="form-group"><label class="form-label" for="register-password">Mot de passe (8 caractères minimum)</label><input id="register-password" type="password" class="form-control" placeholder="Créer un mot de passe" autocomplete="new-password"></div>
+      <div class="form-group"><label class="form-label" for="register-confirm">Confirmer le mot de passe</label><input id="register-confirm" type="password" class="form-control" placeholder="Confirmer le mot de passe" autocomplete="new-password"></div>
+      <div class="form-group"><label class="form-label" for="referral-code">Code de parrainage (facultatif)</label><input id="referral-code" type="text" class="form-control" placeholder="Code d'invitation"></div>
+      <button class="btn btn-primary" id="register-button" onclick="register()">Créer mon compte</button>
+      <button class="btn btn-secondary mt-20" onclick="showPage('auth')">Retour à la connexion</button>
+      <p id="register-message" class="notice" role="status"></p>
+    </div>
+  </div>
+
+  <div id="page-dashboard" class="page hidden fade-in">
+    <div class="header"><div class="logo"><div class="logo-icon"></div> NOVA</div><div class="notification-icon" onclick="logout()" title="Déconnexion">↪</div></div>
+    <div class="card" style="background:var(--primary-gradient);color:white;"><div class="text-center"><div style="width:60px;height:60px;background:rgba(255,255,255,0.2);border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;">👤</div><h3 style="font-weight:700;">Membre NOVA</h3><p id="member-phone" style="opacity:.8;font-size:13px;margin-top:5px;">—</p></div></div>
+    <div class="card"><div class="section-title">💼 Mes Finances</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:15px;padding-bottom:15px;border-bottom:1px solid #eee;"><div><div style="font-size:12px;color:var(--text-gray);">SOLDE DISPONIBLE</div><div id="balance" style="font-size:22px;font-weight:800;color:var(--green);">0 FCFA</div></div><div style="font-size:24px;opacity:.2;">💳</div></div>
+      <div style="display:flex;justify-content:space-between;"><div><div style="font-size:12px;color:var(--text-gray);">TOTAL DÉPÔTS</div><div id="total-deposits" style="font-size:16px;font-weight:700;">0 FCFA</div></div><div><div style="font-size:12px;color:var(--text-gray);">TOTAL RETRAITS</div><div id="total-withdrawals" style="font-size:16px;font-weight:700;">0 FCFA</div></div></div>
+    </div>
+    <div class="card"><div class="section-title">⚡ Services & Investissements</div>
+      <div class="product-card"><div class="product-img" style="background:linear-gradient(45deg,#FFD700,#FF8C00);display:flex;align-items:center;justify-content:center;font-size:40px;">☀️</div><h4>Kit Solaire Débutant</h4><p class="text-gray" style="font-size:12px;margin-bottom:10px;">Service premium — offre présentée à titre indicatif</p><div class="product-stats"><div><span>Rendement / jour</span><strong class="text-green">À confirmer</strong></div><div><span>Durée</span><strong class="text-blue">180 jours</strong></div></div><div class="progress-bar"><div class="progress" style="width:100%;"></div></div><div class="price-row"><span>PRIX INDICATIF</span><strong>3 000 FCFA</strong></div><button class="btn btn-primary" style="padding:10px;" onclick="comingSoon()">🛒 ACQUÉRIR</button></div>
+      <div class="product-card mt-20"><div class="product-img" style="background:linear-gradient(45deg,#2c3e50,#000);display:flex;align-items:center;justify-content:center;font-size:40px;color:white;">🛢️</div><h4>Forage Pétrolier VIP</h4><p class="text-gray" style="font-size:12px;margin-bottom:10px;">Service premium — offre présentée à titre indicatif</p><div class="product-stats"><div><span>Rendement / jour</span><strong class="text-green">À confirmer</strong></div><div><span>Durée</span><strong class="text-blue">180 jours</strong></div></div><div class="progress-bar"><div class="progress" style="width:100%;"></div></div><div class="price-row"><span>PRIX INDICATIF</span><strong>15 000 FCFA</strong></div><button class="btn btn-primary" style="padding:10px;" onclick="comingSoon()">🛒 ACQUÉRIR</button></div>
+    </div>
+    <div class="card"><div class="section-title">⚡ Actions Rapides</div><div class="action-grid">
+      <div class="action-item" onclick="showPage('deposit')"><div class="action-icon">💳</div><div class="action-label">Dépôt</div></div>
+      <div class="action-item" onclick="comingSoon()"><div class="action-icon">💸</div><div class="action-label">Retrait</div></div>
+      <div class="action-item" onclick="showPage('team')"><div class="action-icon">👥</div><div class="action-label">Équipe</div></div>
+      <div class="action-item" onclick="logout()"><div class="action-icon">🚪</div><div class="action-label">Quitter</div></div>
+    </div></div>
+  </div>
+
+  <div id="page-deposit" class="page hidden fade-in"><div class="header"><div class="logo"><div class="logo-icon"></div> NOVA</div><div class="notification-icon" onclick="showPage('dashboard')">✖</div></div>
+    <div class="card text-center"><div class="section-title" style="justify-content:center;">💳 Nouvelle Recharge</div><h3 style="margin:15px 0;">Sélectionnez votre opérateur</h3>
+      <div style="display:flex;gap:10px;margin-bottom:20px;"><div class="operator-option selected" data-operator="TMoney" onclick="selectOperator(this)"><div style="font-size:24px;margin-bottom:5px;">📱</div><div style="font-size:13px;font-weight:700;">TMoney</div></div><div class="operator-option" data-operator="Moov Money" onclick="selectOperator(this)"><div style="font-size:24px;margin-bottom:5px;">📱</div><div style="font-size:13px;font-weight:700;">Moov Money</div></div></div>
+      <div class="form-group text-left"><label class="form-label" for="deposit-phone">Numéro de portefeuille</label><input id="deposit-phone" type="tel" class="form-control" placeholder="Ex: 72836072"></div>
+      <div class="section-title text-left mt-20">💰 Montant à recharger</div><div class="grid-amounts"><div class="amount-btn active" data-amount="3000">3 000 <br><span>+3%</span></div><div class="amount-btn" data-amount="5000">5 000 <br><span>+3%</span></div><div class="amount-btn" data-amount="15000">15 000 <br><span>+3%</span></div><div class="amount-btn" data-amount="25000">25 000 <br><span>+3%</span></div></div>
+      <div style="background:#f8f9fa;padding:15px;border-radius:10px;margin:20px 0;text-align:left;"><div class="summary-row"><span>Montant rechargé</span><strong id="deposit-amount">3 000 FCFA</strong></div><div class="summary-row"><span>Bonus indicatif (3%)</span><strong id="deposit-bonus" class="text-green">+90 FCFA</strong></div><hr style="border:0;border-top:1px dashed #ccc;margin:8px 0;"><div class="summary-row"><strong>Total indicatif</strong><strong id="deposit-total" class="text-blue">3 090 FCFA</strong></div></div>
+      <button class="btn btn-primary" onclick="comingSoon()">⚡ Valider et recharger</button><p class="notice">Les paiements seront activés après configuration et vérification du prestataire.</p>
+    </div>
+  </div>
+
+  <div id="page-team" class="page hidden fade-in"><div class="header"><div class="logo"><div class="logo-icon"></div> NOVA</div><div class="notification-icon" onclick="showPage('dashboard')">✖</div></div>
+    <div class="card text-center"><div class="section-title" style="justify-content:center;">👥 Mon Équipe</div><div style="background:#f8f9fa;padding:15px;border-radius:12px;margin-bottom:15px;"><div class="small-label">CODE D'INVITATION</div><div id="my-referral-code" style="font-size:20px;font-weight:800;letter-spacing:2px;">—</div></div><div style="background:#e3f2fd;padding:15px;border-radius:12px;margin-bottom:20px;word-break:break-all;"><div class="small-label">LIEN DE PARTAGE</div><div id="my-referral-link" style="font-size:12px;color:var(--blue);">—</div></div><button class="btn btn-primary" onclick="shareReferral()">Partager le lien</button></div>
+    <div class="card"><div class="section-title">🏆 Niveaux de commission</div><div class="commission-row"><span>Niveau 1 (25%)</span><strong>0 F</strong></div><div class="commission-row"><span>Niveau 2 (2%)</span><strong>0 F</strong></div><div class="commission-row"><span>Niveau 3 (1%)</span><strong>0 F</strong></div></div>
+  </div>
+
+  <nav class="bottom-nav"><div class="nav-item active" onclick="showPage('accueil')"><span class="nav-icon">🏠</span><span>Accueil</span></div><div class="nav-item" onclick="showPage('dashboard')"><span class="nav-icon">💼</span><span>Gains</span></div><div class="nav-item" onclick="showPage('team')"><span class="nav-icon">👥</span><span>Équipe</span></div><div class="nav-item" onclick="showPage('auth')"><span class="nav-icon">👤</span><span>Moi</span></div></nav>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
