@@ -19,6 +19,7 @@
 <section id="page-register" class="page auth-page">
  <div class="auth-visual"><div class="visual-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="visual-copy"><span class="eyebrow">INVESTIR • CONSTRUIRE • PROSPÉRER</span><h1>Créer un compte<br><em>NOVESTRA</em></h1><p>Rejoignez votre espace personnel et construisez la suite avec nous.</p></div><div class="visual-foot">INVESTIR • CONSTRUIRE • PROSPÉRER</div></div>
  <div class="auth-card"><div class="auth-heading"><span class="eyebrow">COMMENCEZ ICI</span><h2>Créer mon compte</h2><p>Quelques informations pour ouvrir votre espace NOVESTRA.</p></div>
+ <div class="welcome-bonus-banner" role="note" aria-label="Bonus de bienvenue"><span class="welcome-bonus-icon">🎁</span><div><strong>Bonus de bienvenue : 1 000 FCFA</strong><p>Offert dès la création de votre compte et crédité dans votre portefeuille principal. Ce bonus reste bloqué jusqu’à ce que vous ayez effectué un dépôt confirmé et investi dans un projet NOVESTRA.</p></div></div>
  <form id="register-form" onsubmit="event.preventDefault();register()">
 <label class="sr-only" for="register-phone">Numéro de téléphone</label><div class="phone-combo"><span class="field-icon">▣</span><select id="register-country" class="field country-code" aria-label="Indicatif du pays"><option value="+228">🇹🇬 228</option><option value="+229">🇧🇯 229</option><option value="+225">🇨🇮 225</option><option value="+221">🇸🇳 221</option><option value="+223">🇲🇱 223</option><option value="+226">🇧🇫 226</option><option value="+237">🇨🇲 237</option><option value="+234">🇳🇬 234</option><option value="+233">🇬🇭 233</option><option value="+33">🇫🇷 33</option></select><input id="register-phone" class="field phone-number" inputmode="tel" autocomplete="tel-national" placeholder="Numéro de téléphone" required></div>
   <label for="register-password">Mot de passe</label><div class="password-field"><input id="register-password" class="field" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum" required><button type="button" onclick="togglePassword('register-password',this)">Afficher</button></div>
@@ -72,21 +73,23 @@
  <div class="page-heading"><span class="eyebrow">PORTEFEUILLE NOVESTRA</span><h1>Faire un <em>dépôt</em></h1><p>Préparez une recharge de votre portefeuille.</p></div>
  <div class="deposit-summary"><span>Solde disponible</span><strong id="deposit-balance">0 FCFA</strong></div>
  <div class="form-card"><div class="step-heading"><span class="step-number">1</span><div><b>Pays de paiement</b><small>Sélectionnez votre pays.</small></div></div>
- <div class="country-picker" id="deposit-country-picker">
+ <div class="country-picker" id="deposit-country-picker"><p class="cfa-coverage-note">Pays de la zone CFA : XOF (UEMOA) et XAF (CEMAC). La sélection d’un pays ne signifie pas que ses paiements sont déjà activés : les opérateurs doivent être confirmés et configurés avec SasPay avant toute transaction.</p>
  <button type="button" class="country-trigger" onclick="toggleCountryPicker('deposit-country-menu')" aria-expanded="false"><span><small>PAYS SÉLECTIONNÉ</small><strong id="deposit-country-label">🇹🇬 Togo</strong></span><b>⌄</b></button>
  <div class="country-menu hidden" id="deposit-country-menu">
-  <button type="button" data-country="Cameroun" data-flag="🇨🇲" onclick="selectCountry(this,'deposit')">🇨🇲 Cameroun</button>
-  <button type="button" data-country="Tchad" data-flag="🇹🇩" onclick="selectCountry(this,'deposit')">🇹🇩 Tchad</button>
-  <button type="button" data-country="Burkina Faso" data-flag="🇧🇫" onclick="selectCountry(this,'deposit')">🇧🇫 Burkina Faso</button>
-  <button type="button" data-country="Côte d’Ivoire" data-flag="🇨🇮" onclick="selectCountry(this,'deposit')">🇨🇮 Côte d’Ivoire</button>
-  <button type="button" data-country="Niger" data-flag="🇳🇪" onclick="selectCountry(this,'deposit')">🇳🇪 Niger</button>
-  <button type="button" data-country="Togo" data-flag="🇹🇬" onclick="selectCountry(this,'deposit')">🇹🇬 Togo</button>
-  <button type="button" data-country="Bénin" data-flag="🇧🇯" onclick="selectCountry(this,'deposit')">🇧🇯 Bénin</button>
-  <button type="button" data-country="Guinée" data-flag="🇬🇳" onclick="selectCountry(this,'deposit')">🇬🇳 Guinée</button>
-  <button type="button" data-country="Sénégal" data-flag="🇸🇳" onclick="selectCountry(this,'deposit')">🇸🇳 Sénégal</button>
-  <button type="button" data-country="Mali" data-flag="🇲🇱" onclick="selectCountry(this,'deposit')">🇲🇱 Mali</button>
-  <button type="button" data-country="Congo (RDC)" data-flag="🇨🇩" onclick="selectCountry(this,'deposit')">🇨🇩 Congo (RDC)</button>
-  <button type="button" data-country="Guinée-Bissau" data-flag="🇬🇼" onclick="selectCountry(this,'deposit')">🇬🇼 Guinée-Bissau</button>
+  <button type="button" data-country="Bénin" data-flag="🇧🇯" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇧🇯 Bénin <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Burkina Faso" data-flag="🇧🇫" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇧🇫 Burkina Faso <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Côte d’Ivoire" data-flag="🇨🇮" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇨🇮 Côte d’Ivoire <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Guinée-Bissau" data-flag="🇬🇼" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇬🇼 Guinée-Bissau <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Mali" data-flag="🇲🇱" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇲🇱 Mali <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Niger" data-flag="🇳🇪" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇳🇪 Niger <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Sénégal" data-flag="🇸🇳" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇸🇳 Sénégal <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Togo" data-flag="🇹🇬" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇹🇬 Togo <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Cameroun" data-flag="🇨🇲" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇨🇲 Cameroun <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="République centrafricaine" data-flag="🇨🇫" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇨🇫 République centrafricaine <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Tchad" data-flag="🇹🇩" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇹🇩 Tchad <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Congo (Brazzaville)" data-flag="🇨🇬" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇨🇬 Congo (Brazzaville) <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Guinée équatoriale" data-flag="🇬🇶" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇬🇶 Guinée équatoriale <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Gabon" data-flag="🇬🇦" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇬🇦 Gabon <small class="country-currency">XAF</small></button>
  </div>
 </div>
  <div class="step-heading step-gap"><span class="step-number">2</span><div><b>Choisir le moyen de paiement</b><small id="provider-caption">Opérateurs disponibles au Togo.</small></div></div>
@@ -109,11 +112,24 @@
  <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Retrait minimum : 2 000 FCFA.</p></div>
  <div class="deposit-summary"><span>Solde disponible</span><strong id="withdraw-balance">0 FCFA</strong></div>
  <div class="form-card"><div class="step-heading"><span class="step-number">1</span><div><b>Pays de réception</b><small>Sélectionnez votre pays.</small></div></div>
- <div class="country-picker" id="withdraw-country-picker">
+ <div class="country-picker" id="withdraw-country-picker"><p class="cfa-coverage-note">Pays de la zone CFA : XOF (UEMOA) et XAF (CEMAC). La sélection d’un pays ne signifie pas que ses paiements sont déjà activés : les opérateurs doivent être confirmés et configurés avec SasPay avant toute transaction.</p>
   <button type="button" class="country-trigger" onclick="toggleCountryPicker('withdraw-country-menu')" aria-expanded="false"><span><small>PAYS SÉLECTIONNÉ</small><strong id="withdraw-country-label">🇹🇬 Togo</strong></span><b>⌄</b></button>
   <div class="country-menu hidden" id="withdraw-country-menu">
-   <button type="button" data-country="Cameroun" data-flag="🇨🇲" onclick="selectCountry(this,'withdraw')">🇨🇲 Cameroun</button><button type="button" data-country="Tchad" data-flag="🇹🇩" onclick="selectCountry(this,'withdraw')">🇹🇩 Tchad</button><button type="button" data-country="Burkina Faso" data-flag="🇧🇫" onclick="selectCountry(this,'withdraw')">🇧🇫 Burkina Faso</button><button type="button" data-country="Côte d’Ivoire" data-flag="🇨🇮" onclick="selectCountry(this,'withdraw')">🇨🇮 Côte d’Ivoire</button><button type="button" data-country="Niger" data-flag="🇳🇪" onclick="selectCountry(this,'withdraw')">🇳🇪 Niger</button><button type="button" data-country="Togo" data-flag="🇹🇬" onclick="selectCountry(this,'withdraw')">🇹🇬 Togo</button><button type="button" data-country="Bénin" data-flag="🇧🇯" onclick="selectCountry(this,'withdraw')">🇧🇯 Bénin</button><button type="button" data-country="Guinée" data-flag="🇬🇳" onclick="selectCountry(this,'withdraw')">🇬🇳 Guinée</button><button type="button" data-country="Sénégal" data-flag="🇸🇳" onclick="selectCountry(this,'withdraw')">🇸🇳 Sénégal</button><button type="button" data-country="Mali" data-flag="🇲🇱" onclick="selectCountry(this,'withdraw')">🇲🇱 Mali</button><button type="button" data-country="Congo (RDC)" data-flag="🇨🇩" onclick="selectCountry(this,'withdraw')">🇨🇩 Congo (RDC)</button><button type="button" data-country="Guinée-Bissau" data-flag="🇬🇼" onclick="selectCountry(this,'withdraw')">🇬🇼 Guinée-Bissau</button>
-  </div>
+  <button type="button" data-country="Bénin" data-flag="🇧🇯" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇧🇯 Bénin <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Burkina Faso" data-flag="🇧🇫" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇧🇫 Burkina Faso <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Côte d’Ivoire" data-flag="🇨🇮" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇨🇮 Côte d’Ivoire <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Guinée-Bissau" data-flag="🇬🇼" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇬🇼 Guinée-Bissau <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Mali" data-flag="🇲🇱" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇲🇱 Mali <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Niger" data-flag="🇳🇪" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇳🇪 Niger <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Sénégal" data-flag="🇸🇳" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇸🇳 Sénégal <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Togo" data-flag="🇹🇬" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇹🇬 Togo <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Cameroun" data-flag="🇨🇲" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇨🇲 Cameroun <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="République centrafricaine" data-flag="🇨🇫" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇨🇫 République centrafricaine <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Tchad" data-flag="🇹🇩" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇹🇩 Tchad <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Congo (Brazzaville)" data-flag="🇨🇬" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇨🇬 Congo (Brazzaville) <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Guinée équatoriale" data-flag="🇬🇶" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇬🇶 Guinée équatoriale <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Gabon" data-flag="🇬🇦" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇬🇦 Gabon <small class="country-currency">XAF</small></button>
+ </div>
  </div>
  <label for="withdraw-provider">Opérateur de réception</label><select id="withdraw-provider" class="field"><option value="TMoney">TMoney</option><option value="Moov Money">Moov Money</option></select>
  <label for="withdraw-phone">Numéro de réception</label><input id="withdraw-phone" class="field" inputmode="tel" placeholder="Numéro Mobile Money" required>
