@@ -97,7 +97,7 @@ async function loadSasPayMethods(){
  }
 }
 function renderDepositMethods(country){
- const code=countryIso(country),items=saspayMethods.filter(x=>x.country===code);
+ const code=countryIso(country),items=saspayMethods.filter(x=>x.country===code&&x.payin_enabled);
  const grid=document.querySelector('.operator-grid'),caption=$('provider-caption');
  if(caption)caption.textContent=items.length?'Moyens de paiement activés sur votre compte SasPay.':'Aucun moyen confirmé pour ce pays sur le compte marchand.';
  if(grid)grid.innerHTML=items.map((m,i)=>'<button type="button" class="operator '+(i===0?'selected':'')+'" data-provider="'+escapeHTML(m.provider)+'" data-network="'+escapeHTML(m.network)+'" data-otp="'+(m.otp_required?'1':'0')+'" data-otp-instructions="'+escapeHTML(m.otp_instructions||'')+'" onclick="selectProvider(this)"><span class="operator-logo '+(i===0?'tmoney':'moov')+'">'+escapeHTML(m.provider.slice(0,1))+'</span><b>'+escapeHTML(m.provider)+'</b><small>'+escapeHTML(country)+'</small></button>').join('')||'<p class="empty-state">Les moyens de paiement seront affichés après lecture du catalogue SasPay.</p>';
@@ -106,7 +106,7 @@ function renderDepositMethods(country){
  const otpNote=$('deposit-otp-instructions');if(otpNote)otpNote.textContent=items[0]?.otp_instructions||'';
 }
 function updatePayoutProviders(){
- const country=$('payout-country')?.value||'TG',items=saspayMethods.filter(x=>x.country===country);
+ const country=$('payout-country')?.value||'TG',items=saspayMethods.filter(x=>x.country===country&&x.payout_enabled);
  const select=$('payout-provider');if(!select)return;
  const previous=select.value;
  select.innerHTML=items.map(m=>'<option value="'+escapeHTML(m.provider)+'" data-network="'+escapeHTML(m.network)+'">'+escapeHTML(m.provider)+'</option>').join('');
@@ -214,7 +214,7 @@ async function loadPayoutAccount(){
 }
 async function savePayoutAccount(){
  const country=$('payout-country').value,name=$('payout-name').value.trim(),provider=$('payout-provider').value,phone=$('payout-phone').value.trim();
- const method=saspayMethods.find(x=>x.country===country&&x.provider===provider);
+ const method=saspayMethods.find(x=>x.country===country&&x.provider===provider&&x.payout_enabled);
  if(!method){setMessage('payout-account-message','Cette méthode de retrait n’est pas confirmée sur votre compte SasPay.');return}
  if(name.length<3){setMessage('payout-account-message','Saisissez le nom complet du titulaire.');return}
  if(!/^[+0-9 ()-]{7,22}$/.test(phone)){setMessage('payout-account-message','Vérifiez le numéro Mobile Money.');return}
