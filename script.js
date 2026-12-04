@@ -1,6 +1,6 @@
 const SUPABASE_URL=window.NOVESTRA_SUPABASE_URL, SUPABASE_KEY=window.NOVESTRA_SUPABASE_KEY;
 const client=window.supabase&&SUPABASE_URL&&SUPABASE_KEY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let currentSector='tous',selectedProvider='TMoney',selectedCountry='Togo',selectedWithdrawalCountry='Togo',balanceVisible=true,rawBalance=0,toastTimer=null;
+let currentSector='tous',selectedProvider='TMoney',selectedCountry='Togo',selectedWithdrawalCountry='Togo',balanceVisible=true,rawBalance=0,withdrawableBalance=0,toastTimer=null;
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('fr-FR')+' FCFA';
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -12,18 +12,18 @@ function setMessage(id,message,type=''){const el=$(id);if(el){el.textContent=mes
 function phoneValue(prefixId,inputId){const prefix=$(prefixId).value,raw=$(inputId).value.trim();if(raw.startsWith('+')){const international='+'+raw.slice(1).replace(/\D/g,'');if(/^\+[1-9]\d{7,14}$/.test(international))return international;throw Error('Vérifiez le numéro international saisi.')}let n=raw.replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n=n.slice(1);const dial=prefix.replace(/\D/g,'');if(n.startsWith(dial))n=n.slice(dial.length);if(n.length<6||n.length>12)throw Error('Vérifiez le numéro de téléphone saisi.');return prefix+n}
 async function register(){const b=$('register-button');try{if(!client)throw Error('La connexion à Supabase n’est pas configurée.');const phone=phoneValue('register-country','register-phone'),password=$('register-password').value,confirm=$('register-confirm').value,referral=$('referral-code').value.trim().toUpperCase();if(password.length<8)throw Error('Le mot de passe doit contenir au moins 8 caractères.');if(password!==confirm)throw Error('Les deux mots de passe ne correspondent pas.');b.disabled=true;setMessage('register-message','Création du compte…');const {data,error}=await client.auth.signUp({phone,password,options:{data:{referral_code:referral||null}}});if(error)throw error;if(!data.session){setMessage('register-message','Votre inscription est enregistrée. La confirmation téléphonique doit être effectuée avant la première connexion.','success');showCommunityWelcome();return}setMessage('register-message','Compte créé avec succès.','success');await loadDashboard();showPage('dashboard');showCommunityWelcome();showToast('Bienvenue chez NOVESTRA !')}catch(e){setMessage('register-message',e.message||'Inscription impossible.')}finally{b.disabled=false}}
 async function login(){const b=$('login-button');try{if(!client)throw Error('La connexion à Supabase n’est pas configurée.');const phone=phoneValue('login-country','login-phone'),password=$('login-password').value;b.disabled=true;setMessage('auth-message','Connexion…');const {error}=await client.auth.signInWithPassword({phone,password});if(error)throw error;await loadDashboard();showPage('dashboard')}catch(e){setMessage('auth-message',e.message||'Connexion impossible.')}finally{b.disabled=false}}
-async function loadDashboard(){if(!client)return;const {data:{user}}=await client.auth.getUser();if(!user)return;const {data,error}=await client.from('profiles').select('phone,balance,total_deposits,total_withdrawals,referral_code,created_at,welcome_bonus_locked,welcome_bonus_unlocked_at,first_deposit_completed_at').eq('id',user.id).single();if(error)throw error;rawBalance=Number(data.balance||0);const displayPhone=data.phone||user.phone||'—';['member-phone','profile-phone-value'].forEach(id=>{if($(id))$(id).textContent=displayPhone});if($('welcome-name'))$('welcome-name').textContent=(displayPhone.slice(-4)||'membre');if($('profile-phone'))$('profile-phone').textContent=displayPhone;if($('profile-code'))$('profile-code').textContent=data.referral_code||'—';if($('profile-welcome-bonus'))$('profile-welcome-bonus').textContent=Number(data.welcome_bonus_locked||0)>0?money(data.welcome_bonus_locked)+' · Bloqué':(data.welcome_bonus_unlocked_at?'1 000 FCFA · Débloqué':'En attente d’attribution');if($('my-referral-code'))$('my-referral-code').textContent=data.referral_code||'—';if($('header-avatar'))$('header-avatar').textContent=(displayPhone.replace(/\D/g,'').slice(-1)||'N');updateBalanceDisplay();
+async function loadDashboard(){if(!client)return;const {data:{user}}=await client.auth.getUser();if(!user)return;const {data,error}=await client.from('profiles').select('phone,balance,total_deposits,total_withdrawals,referral_code,created_at,welcome_bonus_locked,first_deposit_completed_at').eq('id',user.id).single();if(error)throw error;rawBalance=Number(data.balance||0);withdrawableBalance=Math.max(0,rawBalance-Number(data.welcome_bonus_locked||0));const displayPhone=data.phone||user.phone||'—';['member-phone','profile-phone-value'].forEach(id=>{if($(id))$(id).textContent=displayPhone});if($('welcome-name'))$('welcome-name').textContent=(displayPhone.slice(-4)||'membre');if($('profile-phone'))$('profile-phone').textContent=displayPhone;if($('profile-code'))$('profile-code').textContent=data.referral_code||'—';if($('my-referral-code'))$('my-referral-code').textContent=data.referral_code||'—';if($('header-avatar'))$('header-avatar').textContent=(displayPhone.replace(/\D/g,'').slice(-1)||'N');updateBalanceDisplay();
 if($('profile-masked-phone'))$('profile-masked-phone').textContent=maskPhone(displayPhone);
 if($('profile-joined'))$('profile-joined').textContent='▦ Membre depuis '+new Date(data.created_at||user.created_at).toLocaleDateString('fr-FR');
 if($('profile-total-deposits'))$('profile-total-deposits').textContent=money(data.total_deposits||0);
 if($('profile-total-withdrawals'))$('profile-total-withdrawals').textContent=money(data.total_withdrawals||0);
 if($('profile-stat-deposits'))$('profile-stat-deposits').textContent=compactMoney(data.total_deposits||0);
 if($('profile-stat-withdrawals'))$('profile-stat-withdrawals').textContent=compactMoney(data.total_withdrawals||0);
-if($('profile-balance'))$('profile-balance').textContent=balanceVisible?money(rawBalance):'•••••• FCFA';const invite=location.origin+location.pathname+'?code='+encodeURIComponent(data.referral_code||'');if($('my-referral-link'))$('my-referral-link').textContent=invite;if($('profile-balance'))$('profile-balance').textContent=money(rawBalance);if($('deposit-balance'))$('deposit-balance').textContent=money(rawBalance);if($('withdraw-balance'))$('withdraw-balance').textContent=money(rawBalance);await loadRecentTransactions(user.id)}
+if($('profile-balance'))$('profile-balance').textContent=balanceVisible?money(rawBalance):'•••••• FCFA';const invite=location.origin+location.pathname+'?code='+encodeURIComponent(data.referral_code||'');if($('my-referral-link'))$('my-referral-link').textContent=invite;if($('profile-balance'))$('profile-balance').textContent=money(rawBalance);if($('deposit-balance'))$('deposit-balance').textContent=money(rawBalance);if($('withdraw-balance'))$('withdraw-balance').textContent=money(withdrawableBalance);await loadRecentTransactions(user.id)}
 function maskPhone(phone){const digits=String(phone||'').replace(/\D/g,'');if(digits.length<6)return phone||'Membre NOVESTRA';return '+'+digits.slice(0,2)+digits.slice(2,-3).replace(/\d/g,'*')+digits.slice(-3)}
 function compactMoney(value){const n=Number(value||0);return n>=1000000?(n/1000000).toFixed(1).replace('.',',')+' M F':n>=1000?Math.round(n/1000)+' k F':Math.round(n)+' F'}
 async function loadProfileStats(){if(!client)return;const {data,error}=await client.rpc('my_referral_summary');if(error){console.error(error);return}const row=(data||[])[0]||{};if($('profile-referral-count'))$('profile-referral-count').textContent=Number(row.invited_total||0).toLocaleString('fr-FR')}
-function updateBalanceDisplay(){const value=balanceVisible?money(rawBalance):'•••••• FCFA';['balance','wallet-balance','profile-balance','deposit-balance','withdraw-balance'].forEach(id=>{if($(id))$(id).textContent=value})}
+function updateBalanceDisplay(){const value=balanceVisible?money(rawBalance):'•••••• FCFA';['balance','wallet-balance','profile-balance','deposit-balance'].forEach(id=>{if($(id))$(id).textContent=value})}
 function toggleBalance(){balanceVisible=!balanceVisible;updateBalanceDisplay()}
 async function loadRecentTransactions(userId){const {data,error}=await client.from('transactions').select('type,amount,status,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(5);if(error){console.error(error);return}const html=transactionMarkup(data||[]);if($('dashboard-transactions')){$('dashboard-transactions').innerHTML=html||'<div class="empty-state">Aucune opération pour le moment.</div>'}if($('transaction-history'))$('transaction-history').innerHTML=html||'<div class="empty-state">Aucune opération enregistrée.</div>';if($('profile-history'))$('profile-history').innerHTML=html||'<div class="empty-state">Aucune opération enregistrée.</div>'}
 function transactionMarkup(rows){return rows.map(t=>{const label={deposit:'Dépôt',withdrawal:'Retrait',purchase:'Achat',commission:'Commission',refund:'Remboursement'}[t.type]||t.type;const status={completed:'Terminé',pending:'En attente',failed:'Échoué',cancelled:'Annulé'}[t.status]||t.status;return '<div class="profile-line"><span>'+escapeHTML(label)+' · '+escapeHTML(new Date(t.created_at).toLocaleDateString('fr-FR'))+'</span><b>'+escapeHTML(money(t.amount))+' · '+escapeHTML(status)+'</b></div>'}).join('')}
@@ -53,37 +53,47 @@ async function continueDeposit(){
  const amount=Number($('deposit-amount').value),phone=$('deposit-phone').value.trim();
  const first=$('deposit-first-name').value.trim(),last=$('deposit-last-name').value.trim(),email=$('deposit-email').value.trim();
  if(!client){setMessage('deposit-message','Connexion à Supabase indisponible.');return}
- if(selectedCountry!=='Togo'){setMessage('deposit-message','Pour le premier lancement Live, sélectionnez Togo.');return}
+ if(selectedCountry!=='Togo'){setMessage('deposit-message','Pour le moment, seuls les paiements confirmés au Togo sont activés.');return}
  if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000 FCFA.');return}
  if(first.length<2||last.length<2){setMessage('deposit-message','Saisissez votre prénom et votre nom.');return}
- if(!/^\S+@\S+\.\S+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide.');return}
+ if(!/^\\S+@\\S+\\.\\S+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide.');return}
  if(!/^[+0-9 ()-]{7,20}$/.test(phone)){setMessage('deposit-message','Vérifiez le numéro du portefeuille.');return}
  const button=document.querySelector('#page-deposit button[onclick="continueDeposit()"]');if(button)button.disabled=true;
- setMessage('deposit-message','Connexion sécurisée à SasPay…');
+ setMessage('deposit-message','Envoi de la demande à SasPay…');
  try{
   const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,country:'TG',phone,first_name:first,last_name:last,email}});
   if(error)throw error;if(data&&data.error)throw new Error(data.error);
-  if($('payment-amount'))$('payment-amount').textContent=money(amount);
-  if($('payment-provider'))$('payment-provider').textContent=selectedProvider;
-  if($('payment-phone'))$('payment-phone').textContent=phone;
-  if($('payment-note-text'))$('payment-note-text').textContent=data.checkout_url?'SasPay demande une page de paiement sécurisée.':'Demande envoyée à SasPay. Vérifiez votre téléphone et confirmez le paiement. Votre solde sera crédité après vérification du statut.';
+  if(!data.request_id)throw new Error('Référence de dépôt manquante.');
   window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST=data.request_id;
-  showPage('payment');
-  if(data.checkout_url){window.open(data.checkout_url,'_blank','noopener');}else{showToast('Demande de paiement envoyée. Consultez votre téléphone.')}
+  window.NOVESTRA_DEPOSIT_POLL_REMAINING=12;
+  const status=$('deposit-live-status');if(status)status.classList.remove('hidden');
+  if($('deposit-live-message'))$('deposit-live-message').textContent=data.checkout_url?'SasPay a retourné une page de paiement externe. NOVESTRA ne vous redirige pas : la demande directe Mobile Money doit être activée côté SasPay.':'Demande envoyée. Vérifiez votre téléphone et validez la notification Mobile Money. Gardez cette page ouverte.';
+  if($('deposit-live-reference'))$('deposit-live-reference').textContent='Référence : '+data.request_id;
+  setMessage('deposit-message',data.checkout_url?'Aucune redirection automatique n’a été effectuée.':'Demande transmise. En attente de validation sur votre téléphone.','success');
+  if(!data.checkout_url)window.setTimeout(()=>verifyDepositStatus(true),8000);
  }catch(e){setMessage('deposit-message',e.message||'Impossible de contacter SasPay.')}
  finally{if(button)button.disabled=false}
 }
-async function verifyDepositStatus(){
+async function verifyDepositStatus(automatic=false){
  const id=window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST;if(!id){showToast('Aucune demande de dépôt active.');return}
- const button=$('verify-deposit-button');if(button)button.disabled=true;
- if($('payment-note-text'))$('payment-note-text').textContent='Vérification du paiement auprès de SasPay…';
+ const button=$('verify-deposit-button');if(button&&!automatic)button.disabled=true;
+ if($('deposit-live-message'))$('deposit-live-message').textContent='Vérification auprès de SasPay…';
  try{
   const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'verify_payment',request_id:id}});
   if(error)throw error;if(data&&data.error)throw new Error(data.error);
-  if(data.status==='SUCCESS'){if($('payment-note-text'))$('payment-note-text').textContent='Paiement confirmé. Votre portefeuille a été crédité.';showToast('Dépôt confirmé.');await loadDashboard();}
-  else if($('payment-note-text'))$('payment-note-text').textContent=data.status==='FAILED'?'Le paiement a échoué. Aucun montant n’a été crédité.':'Paiement en attente. Confirmez sur votre téléphone puis vérifiez à nouveau.';
- }catch(e){if($('payment-note-text'))$('payment-note-text').textContent=e.message||'Vérification momentanément indisponible.'}
- finally{if(button)button.disabled=false}
+  if(data.status==='SUCCESS'){
+   if($('deposit-live-message'))$('deposit-live-message').textContent='Paiement confirmé. Votre portefeuille a été crédité.';
+   setMessage('deposit-message','Dépôt confirmé avec succès.','success');
+   window.NOVESTRA_DEPOSIT_POLL_REMAINING=0;showToast('Dépôt confirmé.');await loadDashboard();
+  }else if(data.status==='FAILED'||data.status==='CANCELLED'){
+   if($('deposit-live-message'))$('deposit-live-message').textContent='Paiement échoué ou annulé. Aucun crédit effectué.';
+   window.NOVESTRA_DEPOSIT_POLL_REMAINING=0;
+  }else{
+   if($('deposit-live-message'))$('deposit-live-message').textContent='Paiement en attente. Validez la demande sur votre téléphone.';
+   if(automatic&&window.NOVESTRA_DEPOSIT_POLL_REMAINING>0){window.NOVESTRA_DEPOSIT_POLL_REMAINING--;window.setTimeout(()=>verifyDepositStatus(true),10000);}
+  }
+ }catch(e){if($('deposit-live-message'))$('deposit-live-message').textContent=e.message||'Vérification momentanément indisponible.'}
+ finally{if(button&&!automatic)button.disabled=false}
 }
 async function submitWithdrawal(){
  const amount=Number($('withdraw-amount').value);
