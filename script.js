@@ -58,7 +58,7 @@ async function loadAdminDashboard(){
  adminProjectRows=projects.data||[];
  $('admin-project-list').innerHTML=adminProjectRows.map(p=>'<article class="admin-project-row"><div><b>'+escapeHTML(p.name)+'</b><small>'+escapeHTML(p.category)+' · '+escapeHTML(money(p.price))+' · '+escapeHTML(p.duration_days)+' jours · Gain '+escapeHTML(money(p.total_return))+'</small><small>Statut : '+escapeHTML(p.publication_status||'draft')+'</small></div><button class="btn btn-ghost" onclick="editAdminProject('+Number(p.id)+')">Modifier</button></article>').join('')||'<div class="empty-state">Aucun projet créé.</div>';
 }
-function editAdminProject(id){const p=adminProjectRows.find(x=>Number(x.id)===Number(id));if(!p)return;$('admin-project-id').value=p.id;$('admin-project-name').value=p.name;$('admin-project-category').value=p.category;$('admin-project-description').value=p.description||'';$('admin-project-price').value=p.price;$('admin-project-days').value=p.duration_days;$('admin-project-total').value=p.total_return;$('admin-project-image').value=p.image_url||'';$('admin-project-status').value=p.publication_status||'draft';$('admin-form-title').textContent='Modifier le projet';window.scrollTo({top:0,behavior:'smooth'});}
+function updateAdminProjectTotal(){const d=Number($('admin-project-days')?.value),g=Number($('admin-project-daily')?.value);$('admin-project-total').value=d>0&&$('admin-project-daily').value!==''?Math.round(d*g*100)/100:'';}\n$('admin-project-days')?.addEventListener('input',updateAdminProjectTotal);$('admin-project-daily')?.addEventListener('input',updateAdminProjectTotal);\nfunction editAdminProject(id){const p=adminProjectRows.find(x=>Number(x.id)===Number(id));if(!p)return;$('admin-project-id').value=p.id;$('admin-project-name').value=p.name;$('admin-project-category').value=p.category;$('admin-project-description').value=p.description||'';$('admin-project-price').value=p.price;$('admin-project-days').value=p.duration_days;$('admin-project-daily').value=p.daily_yield;$('admin-project-total').value=p.total_return;updateAdminProjectTotal();$('admin-project-image').value=p.image_url||'';$('admin-project-status').value=p.publication_status||'draft';$('admin-form-title').textContent='Modifier le projet';window.scrollTo({top:0,behavior:'smooth'});}
 function resetAdminProjectForm(){const f=$('admin-project-form');if(f)f.reset();$('admin-project-id').value='';$('admin-form-title').textContent='Créer un projet';setMessage('admin-project-message','');}
 async function saveAdminProject(){
  const b=$('admin-save-button');b.disabled=true;setMessage('admin-project-message','Enregistrement du projet…');
@@ -66,7 +66,7 @@ async function saveAdminProject(){
   const {data:isAdmin,error:ae}=await client.rpc('is_novestra_admin');if(ae||!isAdmin)throw Error('Accès administrateur refusé.');
   let imageUrl=$('admin-project-image').value.trim();const file=$('admin-project-file').files?.[0];
   if(file){if(file.size>10*1024*1024)throw Error('Image trop volumineuse : 10 Mo maximum.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Format accepté : JPEG, PNG ou WebP.');const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const {error:upError}=await client.storage.from('novestra-projects').upload(path,file,{upsert:false,contentType:file.type});if(upError)throw upError;imageUrl=client.storage.from('novestra-projects').getPublicUrl(path).data.publicUrl;}
-  const {data,error}=await client.rpc('admin_save_project',{p_id:$('admin-project-id').value?Number($('admin-project-id').value):null,p_name:$('admin-project-name').value.trim(),p_description:$('admin-project-description').value.trim(),p_category:$('admin-project-category').value,p_price:Number($('admin-project-price').value),p_duration_days:Number($('admin-project-days').value),p_total_return:Number($('admin-project-total').value),p_image_url:imageUrl,p_status:$('admin-project-status').value});
+  const {data,error}=await client.rpc('admin_save_project',{p_id:$('admin-project-id').value?Number($('admin-project-id').value):null,p_name:$('admin-project-name').value.trim(),p_description:$('admin-project-description').value.trim(),p_category:$('admin-project-category').value,p_price:Number($('admin-project-price').value),p_daily_yield:Number($('admin-project-daily').value),p_duration_days:Number($('admin-project-days').value),p_image_url:imageUrl,p_status:$('admin-project-status').value});
   if(error)throw error;resetAdminProjectForm();setMessage('admin-project-message','Projet enregistré (#'+data+').','success');await loadAdminDashboard();
  }catch(e){setMessage('admin-project-message',e.message||'Impossible d’enregistrer le projet.');}finally{b.disabled=false;}
 }
@@ -130,13 +130,13 @@ async function submitWithdrawal(){
  const amount=Number($('withdraw-amount').value);
  if(!Number.isSafeInteger(amount)||amount<2000){setMessage('withdraw-message','Retrait minimum : 2 000 FCFA.');return}
  const button=document.querySelector('#page-withdraw button[onclick="submitWithdrawal()"]');if(button)button.disabled=true;
- setMessage('withdraw-message','Transmission sécurisée de la demande à SasPay…');
+ setMessage('withdraw-message','Enregistrement de votre demande pour validation par l’administration…');
  try{
-  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payout',amount}});
-  if(error)throw error;if(data&&data.error)throw new Error(data.error);
-  setMessage('withdraw-message','Demande transmise à SasPay. Statut : '+(data.status||'PENDING')+'. Référence : '+data.payout_id,'success');
+  const {data,error}=await client.rpc('request_withdrawal',{p_amount:amount});
+  if(error)throw error;
+  setMessage('withdraw-message','Votre demande a été enregistrée. Elle apparaîtra dans le tableau de bord administrateur pour approbation. Aucun paiement automatique n’a été déclenché. Référence : '+data,'success');
   await loadDashboard();await loadWithdrawalHistory();
- }catch(e){setMessage('withdraw-message',e.message||'Impossible de transmettre le retrait à SasPay.')}
+ }catch(e){setMessage('withdraw-message',e.message||'Impossible d’enregistrer le retrait.')}
  finally{if(button)button.disabled=false}
 }
 async function loadPayoutAccount(){if(!client)return;const {data,error}=await client.from('payout_accounts').select('country_code,recipient_name,provider,phone_number,updated_at').maybeSingle();if(error){console.error(error);return}const summary=data?'<div class="profile-line"><span>Titulaire</span><b>'+escapeHTML(data.recipient_name)+'</b></div><div class="profile-line"><span>Pays</span><b>'+escapeHTML(data.country_code)+'</b></div><div class="profile-line"><span>Opérateur</span><b>'+escapeHTML(data.provider)+'</b></div><div class="profile-line"><span>Numéro</span><b>'+escapeHTML(data.phone_number)+'</b></div>':'Aucun compte enregistré.';if($('payout-account-summary'))$('payout-account-summary').innerHTML=summary;if($('withdraw-payout-summary'))$('withdraw-payout-summary').innerHTML=summary;if(data){if($('payout-country'))$('payout-country').value=data.country_code;if($('payout-name'))$('payout-name').value=data.recipient_name;if($('payout-provider'))$('payout-provider').value=data.provider;if($('payout-phone'))$('payout-phone').value=data.phone_number}}
