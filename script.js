@@ -85,15 +85,17 @@ function clearAmountPreset(){document.querySelectorAll('.amount-grid button').fo
 async function continueDeposit(){
  const amount=Number($('deposit-amount').value),phone=$('deposit-phone').value.trim();
  const first=$('deposit-first-name').value.trim(),last=$('deposit-last-name').value.trim();
+ const email=$('deposit-email').value.trim().toLowerCase();
  if(!client){setMessage('deposit-message','Connexion à Supabase indisponible.');return}
  if(selectedCountry!=='Togo'){setMessage('deposit-message','Pour le moment, seuls les paiements confirmés au Togo sont activés.');return}
  if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000 FCFA.');return}
  if(first.length<2||last.length<2){setMessage('deposit-message','Saisissez votre prénom et votre nom.');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide. SasPay l’exige pour créer le paiement.');return}
  if(!/^[+0-9 ()-]{7,20}$/.test(phone)){setMessage('deposit-message','Vérifiez le numéro du portefeuille.');return}
  const button=document.querySelector('#page-deposit button[onclick="continueDeposit()"]');if(button)button.disabled=true;
  setMessage('deposit-message','Envoi de la demande à SasPay…');
  try{
-  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,country:'TG',phone,first_name:first,last_name:last}});
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,country:'TG',phone,first_name:first,last_name:last,email}});
   if(error)throw error;if(data&&data.error)throw new Error(data.error);
   if(!data.request_id)throw new Error('Référence de dépôt manquante.');
   window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST=data.request_id;
