@@ -107,6 +107,7 @@
  <div class="step-heading step-gap"><span class="step-number">2</span><div><b>Choisir le moyen de paiement</b><small id="provider-caption">Opérateurs disponibles au Togo.</small></div></div>
  <div class="operator-grid"><button class="operator selected" data-provider="TMoney" onclick="selectProvider(this)"><span class="operator-logo tmoney">T</span><b>TMoney</b><small>Togo</small></button><button class="operator" data-provider="Moov Money" onclick="selectProvider(this)"><span class="operator-logo moov">M</span><b>Moov Money</b><small>Togo</small></button></div>
  <label for="deposit-phone">Numéro du portefeuille</label><input id="deposit-phone" class="field" inputmode="tel" placeholder="Ex. 90 00 00 00">
+ <label for="deposit-email">Adresse e-mail (obligatoire pour SasPay)</label><input id="deposit-email" class="field" type="email" inputmode="email" autocomplete="email" placeholder="exemple@email.com" required>
  <label for="deposit-first-name">Prénom</label><input id="deposit-first-name" class="field" autocomplete="given-name" placeholder="Votre prénom" required>
  <label for="deposit-last-name">Nom</label><input id="deposit-last-name" class="field" autocomplete="family-name" placeholder="Votre nom" required>
  
@@ -220,7 +221,7 @@
 </nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
-<script src="script.js?v=20261204-9"></script>
+<script src="script.js?v=20261204-10"></script>
 <div id="community-welcome" class="community-modal hidden" role="dialog" aria-modal="true" aria-labelledby="community-title"><div class="community-card"><button class="community-close" type="button" aria-label="Fermer" onclick="closeCommunityWelcome()">×</button><span class="community-mark">N</span><h2 id="community-title">Bienvenue chez NOVESTRA !</h2><p>Votre compte a été créé avec succès. Retrouvez bientôt nos actualités et notre communauté.</p><button type="button" class="community-btn whatsapp" onclick="showToast('Le lien WhatsApp sera ajouté prochainement.')">Rejoindre WhatsApp</button><button type="button" class="community-btn telegram" onclick="showToast('Le lien Telegram sera ajouté prochainement.')">Rejoindre Telegram</button><button type="button" class="community-later" onclick="closeCommunityWelcome()">Plus tard</button></div></div>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=10',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=11',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
 </body></html>
