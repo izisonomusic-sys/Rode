@@ -1,6 +1,6 @@
 const SUPABASE_URL=window.NOVESTRA_SUPABASE_URL, SUPABASE_KEY=window.NOVESTRA_SUPABASE_KEY;
 const client=window.supabase&&SUPABASE_URL&&SUPABASE_KEY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let currentSector='tous',selectedProvider='TMoney',selectedNetwork='',selectedCountry='Togo',selectedWithdrawalCountry='Togo',saspayMethods=[],balanceVisible=true,rawBalance=0,withdrawableBalance=0,toastTimer=null;
+let currentSector='tous',selectedProvider='TMoney',selectedDepositNetwork='',selectedPayoutNetwork='',selectedCountry='Togo',selectedWithdrawalCountry='Togo',saspayMethods=[],balanceVisible=true,rawBalance=0,withdrawableBalance=0,toastTimer=null;
 let activePage=null,pageStack=[];
 const $=id=>document.getElementById(id);
 let dailyRewardTimer=null;
@@ -85,7 +85,7 @@ async function loadSasPayMethods(){
   const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'get_payment_methods'}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   saspayMethods=Array.isArray(data?.methods)?data.methods:[];
-  renderDepositMethods(selectedCountry);updatePayoutProviders();
+  renderDepositMethods(selectedCountry);updatePayoutProviders();if(activePage==='bank')loadPayoutAccount();
  }catch(e){
   console.error('Catalogue SasPay indisponible',e);
   saspayMethods=[];
@@ -97,7 +97,7 @@ function renderDepositMethods(country){
  const grid=document.querySelector('.operator-grid'),caption=$('provider-caption');
  if(caption)caption.textContent=items.length?'Moyens de paiement activés sur votre compte SasPay.':'Aucun moyen confirmé pour ce pays sur le compte marchand.';
  if(grid)grid.innerHTML=items.map((m,i)=>'<button type="button" class="operator '+(i===0?'selected':'')+'" data-provider="'+escapeHTML(m.provider)+'" data-network="'+escapeHTML(m.network)+'" data-otp="'+(m.otp_required?'1':'0')+'" data-otp-instructions="'+escapeHTML(m.otp_instructions||'')+'" onclick="selectProvider(this)"><span class="operator-logo '+(i===0?'tmoney':'moov')+'">'+escapeHTML(m.provider.slice(0,1))+'</span><b>'+escapeHTML(m.provider)+'</b><small>'+escapeHTML(country)+'</small></button>').join('')||'<p class="empty-state">Les moyens de paiement seront affichés après lecture du catalogue SasPay.</p>';
- selectedProvider=items[0]?.provider||'';selectedNetwork=items[0]?.network||'';
+ selectedProvider=items[0]?.provider||'';selectedDepositNetwork=items[0]?.network||'';
  const otp=$('deposit-otp-wrap');if(otp)otp.classList.toggle('hidden',!items[0]?.otp_required);
  const otpNote=$('deposit-otp-instructions');if(otpNote)otpNote.textContent=items[0]?.otp_instructions||'';
 }
@@ -107,7 +107,7 @@ function updatePayoutProviders(){
  const previous=select.value;
  select.innerHTML=items.map(m=>'<option value="'+escapeHTML(m.provider)+'" data-network="'+escapeHTML(m.network)+'">'+escapeHTML(m.provider)+'</option>').join('');
  if(items.some(m=>m.provider===previous))select.value=previous;
- selectedNetwork=items.find(m=>m.provider===select.value)?.network||items[0]?.network||'';
+ selectedPayoutNetwork=items.find(m=>m.provider===select.value)?.network||items[0]?.network||'';
  const note=$('payout-method-note');if(note)note.textContent=items.length?'Méthodes de retrait listées par SasPay pour votre compte marchand.':'Aucun moyen de retrait confirmé pour ce pays.';
 }
 function selectCountry(button,flow='deposit'){
@@ -121,7 +121,7 @@ function selectCountry(button,flow='deposit'){
  if($('withdraw-country-note')&&!isDeposit)$('withdraw-country-note').textContent='Pays : '+country+' · Devise : '+currency+'. Le retrait reste soumis à la validation de la demande.';
 }
 
-function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider;selectedNetwork=button.dataset.network||'';const wrap=$('deposit-otp-wrap');if(wrap)wrap.classList.toggle('hidden',button.dataset.otp!=='1');const note=$('deposit-otp-instructions');if(note)note.textContent=button.dataset.otpInstructions||''}
+function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider;selectedDepositNetwork=button.dataset.network||'';const wrap=$('deposit-otp-wrap');if(wrap)wrap.classList.toggle('hidden',button.dataset.otp!=='1');const note=$('deposit-otp-instructions');if(note)note.textContent=button.dataset.otpInstructions||''}
 function setAmount(value,button){$('deposit-amount').value=value;document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'));button.classList.add('selected')}
 function clearAmountPreset(){document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'))}
 async function continueDeposit(){
@@ -129,7 +129,7 @@ async function continueDeposit(){
  const first=$('deposit-first-name').value.trim(),last=$('deposit-last-name').value.trim(),email=$('deposit-email').value.trim().toLowerCase();
  const country=countryIso(selectedCountry),otp=$('deposit-otp')?.value.trim()||'';
  if(!client){setMessage('deposit-message','Connexion à Supabase indisponible.');return}
- if(!country||!selectedNetwork){setMessage('deposit-message','Aucun moyen de paiement confirmé pour ce pays sur le compte SasPay.');return}
+ if(!country||!selectedDepositNetwork){setMessage('deposit-message','Aucun moyen de paiement confirmé pour ce pays sur le compte SasPay.');return}
  if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000.');return}
  if(first.length<2||last.length<2){setMessage('deposit-message','Saisissez votre prénom et votre nom.');return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide. SasPay l’exige pour créer le paiement.');return}
@@ -137,7 +137,7 @@ async function continueDeposit(){
  const button=document.querySelector('#page-deposit button[onclick="continueDeposit()"]');if(button)button.disabled=true;
  setMessage('deposit-message','Vérification du moyen de paiement et envoi à SasPay…');
  try{
-  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,network:selectedNetwork,country,phone,first_name:first,last_name:last,email,otp}});
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,network:selectedDepositNetwork,country,phone,first_name:first,last_name:last,email,otp}});
   if(error)throw error;if(data&&data.error)throw new Error(data.error);
   if(!data.request_id)throw new Error('Référence de dépôt manquante.');
   window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST=data.request_id;window.NOVESTRA_DEPOSIT_POLL_REMAINING=12;
