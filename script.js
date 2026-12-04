@@ -256,7 +256,7 @@ async function copyTextToClipboard(value,label){
 }
 async function copyReferral(){const value=$('my-referral-code')?.textContent||'';return copyTextToClipboard(value,'code de parrainage')}
 async function copyReferralLink(){const value=$('my-referral-link')?.textContent||'';return copyTextToClipboard(value,'lien de parrainage')}
-async function shareReferral(){const url=$('my-referral-link')?.textContent||'';if(!url||url==='—')return showToast('Votre lien sera disponible après chargement du profil.');if(navigator.share){try{await navigator.share({title:'Invitation NOVESTRA',text:'Rejoignez mon réseau NOVESTRA.',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);showToast('Lien d’invitation copié.')}catch(e){showToast(url)}}}
+async function shareReferral(){const url=$('my-referral-link')?.textContent||'';if(!url||url==='—')return showToast('Votre lien sera disponible après chargement du profil.');if(navigator.share){try{await navigator.share({title:'Invitation NOVESTRA',text:'Rejoignez NOVESTRA pour profiter des avantages.',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);showToast('Lien d’invitation copié.')}catch(e){showToast(url)}}}
 async function logout(){if(client)await client.auth.signOut();window.location.replace(window.location.pathname+'?signedout='+Date.now());}
 document.addEventListener('DOMContentLoaded',async()=>{const params=new URLSearchParams(location.search);if(params.has('code')&&$('referral-code'))$('referral-code').value=params.get('code');if(!client){showPage('register');return}const {data:{session}}=await client.auth.getSession();if(session){try{await loadDashboard();showPage('dashboard')}catch(e){console.error(e);showPage('dashboard')}}else{showPage('register')}});
 
