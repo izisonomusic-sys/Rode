@@ -179,19 +179,27 @@ async function verifyDepositStatus(automatic=false){
  }catch(e){if($('deposit-live-message'))$('deposit-live-message').textContent=e.message||'Vérification momentanément indisponible.'}
  finally{if(button&&!automatic)button.disabled=false}
 }
+function updateWithdrawalFeePreview(){
+ const field=$('withdraw-amount'),box=$('withdraw-fee-preview');if(!field||!box)return;
+ const amount=Number(field.value);
+ if(!Number.isSafeInteger(amount)||amount<2000){box.innerHTML='<span>ⓘ</span> Frais de retrait : 10 %. Saisissez un montant entier d’au moins 2 000 FCFA.';return}
+ const fee=Math.round(amount*0.10),net=amount-fee;
+ box.innerHTML='<span>ⓘ</span> Montant demandé : <b>'+escapeHTML(money(amount))+'</b> · Frais (10 %) : <b>'+escapeHTML(money(fee))+'</b> · Vous recevrez : <b>'+escapeHTML(money(net))+'</b>.';
+}
 async function submitWithdrawal(){
  const amount=Number($('withdraw-amount').value);
  const {data:account,error:accountError}=await client.from('payout_accounts').select('country_code,provider,saspay_network').maybeSingle();
  if(accountError||!account){setMessage('withdraw-message','Enregistrez d’abord votre compte de réception dans la rubrique Banque.');return}
  if(account.country_code!==countryIso(selectedWithdrawalCountry)){setMessage('withdraw-message','Le pays sélectionné ne correspond pas au compte enregistré. Modifiez d’abord votre compte de réception dans la rubrique Banque.');return}
  if(!account.saspay_network){setMessage('withdraw-message','La méthode de retrait de ce compte doit être confirmée dans le catalogue SasPay.');return}
- if(!Number.isSafeInteger(amount)||amount<2000){setMessage('withdraw-message','Retrait minimum : 2 000 FCFA.');return}
+ if(!Number.isSafeInteger(amount)||amount<2000){setMessage('withdraw-message','Retrait minimum : 2 000 FCFA. Saisissez un montant entier.');return}
  const button=document.querySelector('#page-withdraw button[onclick="submitWithdrawal()"]');if(button)button.disabled=true;
- setMessage('withdraw-message','Enregistrement de votre demande pour validation par l’administration…');
+ const fee=Math.round(amount*0.10),net=amount-fee;
+ setMessage('withdraw-message','Enregistrement de votre demande : frais '+money(fee)+', montant net à recevoir '+money(net)+'…');
  try{
   const {data,error}=await client.rpc('request_withdrawal',{p_amount:amount});
   if(error)throw error;
-  setMessage('withdraw-message','Votre demande a été enregistrée. Elle apparaîtra dans le tableau de bord administrateur pour approbation. Aucun paiement automatique n’a été déclenché. Référence : '+data,'success');
+  setMessage('withdraw-message','Votre demande a été enregistrée. Montant demandé : '+money(amount)+'. Frais (10 %) : '+money(fee)+'. Montant net à recevoir : '+money(net)+'. Elle apparaîtra dans le tableau de bord administrateur pour approbation. Référence : '+data,'success');
   await loadDashboard();await loadWithdrawalHistory();
  }catch(e){setMessage('withdraw-message',e.message||'Impossible d’enregistrer le retrait.')}
  finally{if(button)button.disabled=false}
@@ -236,7 +244,7 @@ async function loadWithdrawalHistory(){
   const done=x.status==='approved',rejected=x.status==='rejected',pending=!done&&!rejected;
   const current=done||rejected?2:1;
   const step=(n,label)=>'<div class="withdraw-step '+(current>=n?'is-done':'')+(rejected&&n===2?' is-rejected':'')+'"><i>'+(current>=n?(rejected&&n===2?'!':'✓'):n)+'</i><span>'+label+'</span></div>';
-  return '<article class="withdraw-timeline-card"><div class="withdraw-timeline-head"><b>'+escapeHTML(money(x.amount))+'</b><small>'+escapeHTML(new Date(x.created_at).toLocaleString('fr-FR'))+'</small></div><div class="withdraw-steps">'+step(0,'Demande envoyée')+step(1,'En attente de validation admin')+step(2,rejected?'Retrait refusé — montant remboursé':'Retrait approuvé')+'</div><p>Compte : '+escapeHTML(x.recipient_name||'Compte enregistré')+' · '+escapeHTML(x.provider||'')+'</p>'+(pending&&x.saspay_payout_id?'<button class="btn btn-ghost btn-block" onclick="verifyPayoutStatus(\''+escapeHTML(x.id)+'\')">Vérifier le statut du retrait</button>':'')+'</article>';
+  return '<article class="withdraw-timeline-card"><div class="withdraw-timeline-head"><b>'+escapeHTML(money(x.amount))+'</b><small>'+escapeHTML(new Date(x.created_at).toLocaleString('fr-FR'))+'</small></div><div class="withdraw-steps">'+step(0,'Demande envoyée')+step(1,'En attente de validation admin')+step(2,rejected?'Retrait refusé — montant remboursé':'Retrait approuvé')+'</div><p>Compte : '+escapeHTML(x.recipient_name||'Compte enregistré')+' · '+escapeHTML(x.provider||'')+'</p><p>Frais (10 %) : '+escapeHTML(money(x.fee_amount||0))+' · Net prévu : '+escapeHTML(money(x.net_amount??(Number(x.amount)-Number(x.fee_amount||0))))+'</p>'+(pending&&x.saspay_payout_id?'<button class="btn btn-ghost btn-block" onclick="verifyPayoutStatus(\''+escapeHTML(x.id)+'\')">Vérifier le statut du retrait</button>':'')+'</article>';
  }).join('')||'<div class="empty-state">Aucune demande enregistrée.</div>';
 }
 async function verifyPayoutStatus(requestId){
