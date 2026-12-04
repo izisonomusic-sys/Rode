@@ -1,13 +1,13 @@
 const SUPABASE_URL=window.NOVESTRA_SUPABASE_URL, SUPABASE_KEY=window.NOVESTRA_SUPABASE_KEY;
 const client=window.supabase&&SUPABASE_URL&&SUPABASE_KEY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let currentSector='tous',selectedProvider='TMoney',selectedCountry='Togo',selectedWithdrawalCountry='Togo',balanceVisible=true,rawBalance=0,withdrawableBalance=0,toastTimer=null;
+let currentSector='tous',selectedProvider='TMoney',selectedNetwork='',selectedCountry='Togo',selectedWithdrawalCountry='Togo',saspayMethods=[],balanceVisible=true,rawBalance=0,withdrawableBalance=0,toastTimer=null;
 let activePage=null,pageStack=[];
 const $=id=>document.getElementById(id);
 let dailyRewardTimer=null;
 const money=n=>Number(n||0).toLocaleString('fr-FR')+' FCFA';
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showToast(message){const t=$('toast');if(!t)return;t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
-function showPage(id,fromBack=false){const authPages=['register','auth'];const protectedPages=['dashboard','shop','investments','activity','wallet','deposit','payment','withdraw','team','profil','bank','admin'];if(protectedPages.includes(id)&&!client){id='auth'}if(activePage&&activePage!==id&&!fromBack&&!authPages.includes(activePage)&&!authPages.includes(id)){pageStack.push(activePage);if(pageStack.length>30)pageStack.shift()}document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));const page=$('page-'+id);if(!page)return;activePage=id;page.classList.remove('hidden');if(!authPages.includes(id)&&id!=='dashboard'){let back=page.querySelector('.page-back');if(!back){back=document.createElement('button');back.type='button';back.className='page-back';back.textContent='← Retour';back.addEventListener('click',()=>showPage(pageStack.pop()||'dashboard',true));page.insertBefore(back,page.firstElementChild);}}document.body.classList.toggle('auth-mode',authPages.includes(id));const nav=$('bottom-nav');if(nav)nav.classList.toggle('hidden',authPages.includes(id));document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id||(id==='dashboard'&&b.dataset.page==='dashboard')));window.scrollTo({top:0,behavior:'smooth'});if(id==='shop')renderSector(currentSector);if(id==='investments')loadMyInvestments();if(id==='admin')loadAdminDashboard();if(id==='activity')loadDashboard().catch(console.error);if(id==='wallet')loadTransactions();if(['team','profil','dashboard','deposit','withdraw','bank'].includes(id))loadDashboard().catch(console.error);if(id==='team')loadTeam();if(id==='profil'){loadProfileStats();refreshAdminVisibility();}if(id==='withdraw'){loadWithdrawalHistory();loadPayoutAccount()}if(id==='bank')loadPayoutAccount()}
+function showPage(id,fromBack=false){const authPages=['register','auth'];const protectedPages=['dashboard','shop','investments','activity','wallet','deposit','payment','withdraw','team','profil','bank','admin'];if(protectedPages.includes(id)&&!client){id='auth'}if(activePage&&activePage!==id&&!fromBack&&!authPages.includes(activePage)&&!authPages.includes(id)){pageStack.push(activePage);if(pageStack.length>30)pageStack.shift()}document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));const page=$('page-'+id);if(!page)return;activePage=id;page.classList.remove('hidden');if(!authPages.includes(id)&&id!=='dashboard'){let back=page.querySelector('.page-back');if(!back){back=document.createElement('button');back.type='button';back.className='page-back';back.textContent='← Retour';back.addEventListener('click',()=>showPage(pageStack.pop()||'dashboard',true));page.insertBefore(back,page.firstElementChild);}}document.body.classList.toggle('auth-mode',authPages.includes(id));const nav=$('bottom-nav');if(nav)nav.classList.toggle('hidden',authPages.includes(id));document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id||(id==='dashboard'&&b.dataset.page==='dashboard')));window.scrollTo({top:0,behavior:'smooth'});if(id==='shop')renderSector(currentSector);if(id==='investments')loadMyInvestments();if(id==='admin')loadAdminDashboard();if(id==='activity')loadDashboard().catch(console.error);if(id==='wallet')loadTransactions();if(['team','profil','dashboard','deposit','withdraw','bank'].includes(id))loadDashboard().catch(console.error);if(id==='team')loadTeam();if(id==='profil'){loadProfileStats();refreshAdminVisibility();}if(id==='withdraw'){loadWithdrawalHistory();loadPayoutAccount();loadSasPayMethods()}if(id==='bank'){loadPayoutAccount();loadSasPayMethods()}if(id==='deposit')loadSasPayMethods()}
 async function guardPage(id){if(!client){showPage('auth');return}const {data,error}=await client.auth.getSession();if(error||!data.session){showPage('auth');return}if(id==='admin'){const {data:isAdmin,error:adminError}=await client.rpc('is_novestra_admin');if(adminError||!isAdmin){showToast('Accès réservé à l’administration.');return}}showPage(id)}
 function togglePassword(id,button){const field=$(id);if(!field)return;field.type=field.type==='password'?'text':'password';button.textContent=field.type==='password'?'Afficher':'Masquer'}
 function setMessage(id,message,type=''){const el=$(id);if(el){el.textContent=message;el.className='notice'+(type?' '+type:'')}}
@@ -77,37 +77,86 @@ async function filterSector(sector,button){currentSector=sector;document.querySe
 async function renderOffers(){const box=$('offers-list');if(!box)return;box.innerHTML='<div class="empty-state">Chargement…</div>';const rows=await fetchProducts();box.innerHTML=rows.length?rows.map(projectCard).join(''):'<div class="empty-state">Aucune offre vérifiée n’est disponible actuellement.</div>'}
 // selectedWithdrawalCountry is initialized with the other page state above.
 function toggleCountryPicker(menuId){const menu=$(menuId);if(!menu)return;const opening=menu.classList.contains('hidden');document.querySelectorAll('.country-menu').forEach(x=>x.classList.add('hidden'));menu.classList.toggle('hidden',!opening);const trigger=menu.parentElement.querySelector('.country-trigger');if(trigger)trigger.setAttribute('aria-expanded',String(opening))}
-function selectCountry(button,flow='deposit'){const country=button.dataset.country,flag=button.dataset.flag||'🏳️',currency=button.dataset.currency||'XOF';const isDeposit=flow==='deposit';if(isDeposit){selectedCountry=country;if($('deposit-country-label'))$('deposit-country-label').textContent=flag+' '+country}else{selectedWithdrawalCountry=country;if($('withdraw-country-label'))$('withdraw-country-label').textContent=flag+' '+country}const menu=$(flow+'-country-menu');if(menu)menu.classList.add('hidden');const trigger=menu?.parentElement.querySelector('.country-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');const caption=$(isDeposit?'provider-caption':'withdraw-country-note');const operators={'Togo':['TMoney','Moov Money'],'Bénin':['MTN MoMo','Moov Money','Celtiis Cash'],'Côte d’Ivoire':['Orange Money','MTN MoMo','Wave','Moov Money'],'Sénégal':['Orange Money','Wave','YAS'],'Burkina Faso':['Orange Money','Moov Money'],'Cameroun':['MTN MoMo','Orange Money'],'Mali':[],'Niger':[]};const available=operators[country]||[];if(isDeposit&&caption)caption.textContent=available.length?'Opérateurs annoncés : '+available.join(' • ')+'.':'Opérateurs à confirmer avec SasPay pour ce pays.';if(isDeposit){const grid=document.querySelector('.operator-grid');if(grid){grid.innerHTML=available.map((name,i)=>'<button type="button" class="operator '+(i===0?'selected':'')+'" data-provider="'+escapeHTML(name)+'" onclick="selectProvider(this)"><span class="operator-logo '+(i===0?'tmoney':'moov')+'">'+escapeHTML(name.slice(0,1))+'</span><b>'+escapeHTML(name)+'</b><small>'+escapeHTML(country)+'</small></button>').join('');selectedProvider=available[0]||'';}}if(!isDeposit&&$('withdraw-provider')){$('withdraw-provider').innerHTML=available.map(x=>'<option>'+escapeHTML(x)+'</option>').join('');$('withdraw-provider').disabled=country!=='Togo';}if(country!=='Togo')showToast(available.length?'Les opérateurs sont affichés, mais leur activation marchand et les paiements réels restent à valider.':'La liste des opérateurs de '+country+' doit être confirmée auprès de SasPay.');}
+function countryIso(country){return ({'Togo':'TG','Bénin':'BJ','Côte d’Ivoire':'CI','Sénégal':'SN','Burkina Faso':'BF','Cameroun':'CM'})[country]||''}
+function countryCurrency(code){return code==='CM'?'XAF':'XOF'}
+async function loadSasPayMethods(){
+ if(!client)return;
+ try{
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'get_payment_methods'}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  saspayMethods=Array.isArray(data?.methods)?data.methods:[];
+  renderDepositMethods(selectedCountry);updatePayoutProviders();
+ }catch(e){
+  console.error('Catalogue SasPay indisponible',e);
+  saspayMethods=[];
+  renderDepositMethods(selectedCountry);updatePayoutProviders();
+ }
+}
+function renderDepositMethods(country){
+ const code=countryIso(country),items=saspayMethods.filter(x=>x.country===code);
+ const grid=document.querySelector('.operator-grid'),caption=$('provider-caption');
+ if(caption)caption.textContent=items.length?'Moyens de paiement activés sur votre compte SasPay.':'Aucun moyen confirmé pour ce pays sur le compte marchand.';
+ if(grid)grid.innerHTML=items.map((m,i)=>'<button type="button" class="operator '+(i===0?'selected':'')+'" data-provider="'+escapeHTML(m.provider)+'" data-network="'+escapeHTML(m.network)+'" data-otp="'+(m.otp_required?'1':'0')+'" data-otp-instructions="'+escapeHTML(m.otp_instructions||'')+'" onclick="selectProvider(this)"><span class="operator-logo '+(i===0?'tmoney':'moov')+'">'+escapeHTML(m.provider.slice(0,1))+'</span><b>'+escapeHTML(m.provider)+'</b><small>'+escapeHTML(country)+'</small></button>').join('')||'<p class="empty-state">Les moyens de paiement seront affichés après lecture du catalogue SasPay.</p>';
+ selectedProvider=items[0]?.provider||'';selectedNetwork=items[0]?.network||'';
+ const otp=$('deposit-otp-wrap');if(otp)otp.classList.toggle('hidden',!items[0]?.otp_required);
+ const otpNote=$('deposit-otp-instructions');if(otpNote)otpNote.textContent=items[0]?.otp_instructions||'';
+}
+function updatePayoutProviders(){
+ const country=$('payout-country')?.value||'TG',items=saspayMethods.filter(x=>x.country===country);
+ const select=$('payout-provider');if(!select)return;
+ const previous=select.value;
+ select.innerHTML=items.map(m=>'<option value="'+escapeHTML(m.provider)+'" data-network="'+escapeHTML(m.network)+'">'+escapeHTML(m.provider)+'</option>').join('');
+ if(items.some(m=>m.provider===previous))select.value=previous;
+ selectedNetwork=items.find(m=>m.provider===select.value)?.network||items[0]?.network||'';
+ const note=$('payout-method-note');if(note)note.textContent=items.length?'Méthodes de retrait listées par SasPay pour votre compte marchand.':'Aucun moyen de retrait confirmé pour ce pays.';
+}
+function selectCountry(button,flow='deposit'){
+ const country=button.dataset.country,flag=button.dataset.flag||'🏳️',currency=button.dataset.currency||'XOF',code=countryIso(country);
+ const isDeposit=flow==='deposit';
+ if(isDeposit){selectedCountry=country;if($('deposit-country-label'))$('deposit-country-label').textContent=flag+' '+country;renderDepositMethods(country);}
+ else{selectedWithdrawalCountry=country;if($('withdraw-country-label'))$('withdraw-country-label').textContent=flag+' '+country;}
+ const menu=$(flow+'-country-menu');if(menu)menu.classList.add('hidden');
+ const trigger=menu?.parentElement.querySelector('.country-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');
+ if(!isDeposit){const countrySelect=$('payout-country');if(countrySelect){countrySelect.value=code;updatePayoutProviders();}}
+ if($('withdraw-country-note')&&!isDeposit)$('withdraw-country-note').textContent='Pays : '+country+' · Devise : '+currency+'. Le retrait reste soumis à la validation de la demande.';
+}
 
-function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider}
+function selectProvider(button)
+
+function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider;selectedNetwork=button.dataset.network||'';const wrap=$('deposit-otp-wrap');if(wrap)wrap.classList.toggle('hidden',button.dataset.otp!=='1');const note=$('deposit-otp-instructions');if(note)note.textContent=button.dataset.otpInstructions||''}
 function setAmount(value,button){$('deposit-amount').value=value;document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'));button.classList.add('selected')}
 function clearAmountPreset(){document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'))}
 async function continueDeposit(){
  const amount=Number($('deposit-amount').value),phone=$('deposit-phone').value.trim();
- const first=$('deposit-first-name').value.trim(),last=$('deposit-last-name').value.trim();
- const email=$('deposit-email').value.trim().toLowerCase();
+ const first=$('deposit-first-name').value.trim(),last=$('deposit-last-name').value.trim(),email=$('deposit-email').value.trim().toLowerCase();
+ const country=countryIso(selectedCountry),otp=$('deposit-otp')?.value.trim()||'';
  if(!client){setMessage('deposit-message','Connexion à Supabase indisponible.');return}
- if(selectedCountry!=='Togo'){setMessage('deposit-message','Pour le moment, seuls les paiements confirmés au Togo sont activés.');return}
- if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000 FCFA.');return}
+ if(!country||!selectedNetwork){setMessage('deposit-message','Aucun moyen de paiement confirmé pour ce pays sur le compte SasPay.');return}
+ if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000.');return}
  if(first.length<2||last.length<2){setMessage('deposit-message','Saisissez votre prénom et votre nom.');return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide. SasPay l’exige pour créer le paiement.');return}
- if(!/^[+0-9 ()-]{7,20}$/.test(phone)){setMessage('deposit-message','Vérifiez le numéro du portefeuille.');return}
+ if(!/^[+0-9 ()-]{7,22}$/.test(phone)){setMessage('deposit-message','Vérifiez le numéro du portefeuille.');return}
  const button=document.querySelector('#page-deposit button[onclick="continueDeposit()"]');if(button)button.disabled=true;
- setMessage('deposit-message','Envoi de la demande à SasPay…');
+ setMessage('deposit-message','Vérification du moyen de paiement et envoi à SasPay…');
  try{
-  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,country:'TG',phone,first_name:first,last_name:last,email}});
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'create_payment',amount,provider:selectedProvider,network:selectedNetwork,country,phone,first_name:first,last_name:last,email,otp}});
   if(error)throw error;if(data&&data.error)throw new Error(data.error);
   if(!data.request_id)throw new Error('Référence de dépôt manquante.');
-  window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST=data.request_id;
-  window.NOVESTRA_DEPOSIT_POLL_REMAINING=12;
+  window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST=data.request_id;window.NOVESTRA_DEPOSIT_POLL_REMAINING=12;
   const status=$('deposit-live-status');if(status)status.classList.remove('hidden');
-  if($('deposit-live-message'))$('deposit-live-message').textContent=data.checkout_url?'SasPay a retourné une page de paiement externe. NOVESTRA ne vous redirige pas : la demande directe Mobile Money doit être activée côté SasPay.':'Demande envoyée. Vérifiez votre téléphone et validez la notification Mobile Money. Gardez cette page ouverte.';
+  if(data.checkout_url){
+   if($('deposit-live-message'))$('deposit-live-message').textContent='Ouverture sécurisée de la page de paiement SasPay…';
+   setMessage('deposit-message','Paiement créé. Redirection vers SasPay…','success');
+   window.location.assign(data.checkout_url);return;
+  }
+  if($('deposit-live-message'))$('deposit-live-message').textContent='Demande envoyée. Vérifiez votre téléphone et validez la notification Mobile Money. Gardez cette page ouverte.';
   if($('deposit-live-reference'))$('deposit-live-reference').textContent='Référence : '+data.request_id;
-  setMessage('deposit-message',data.checkout_url?'Aucune redirection automatique n’a été effectuée.':'Demande transmise. En attente de validation sur votre téléphone.','success');
-  if(!data.checkout_url)window.setTimeout(()=>verifyDepositStatus(true),8000);
+  setMessage('deposit-message','Demande transmise. En attente de validation sur votre téléphone.','success');
+  window.setTimeout(()=>verifyDepositStatus(true),8000);
  }catch(e){setMessage('deposit-message',await edgeErrorMessage(e))}
  finally{if(button)button.disabled=false}
 }
+async function verifyDepositStatus(
 async function verifyDepositStatus(automatic=false){
  const id=window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST;if(!id){showToast('Aucune demande de dépôt active.');return}
  const button=$('verify-deposit-button');if(button&&!automatic)button.disabled=true;
@@ -142,8 +191,36 @@ async function submitWithdrawal(){
  }catch(e){setMessage('withdraw-message',e.message||'Impossible d’enregistrer le retrait.')}
  finally{if(button)button.disabled=false}
 }
-async function loadPayoutAccount(){if(!client)return;const {data,error}=await client.from('payout_accounts').select('country_code,recipient_name,provider,phone_number,updated_at').maybeSingle();if(error){console.error(error);return}const summary=data?'<div class="profile-line"><span>Titulaire</span><b>'+escapeHTML(data.recipient_name)+'</b></div><div class="profile-line"><span>Pays</span><b>'+escapeHTML(data.country_code)+'</b></div><div class="profile-line"><span>Opérateur</span><b>'+escapeHTML(data.provider)+'</b></div><div class="profile-line"><span>Numéro</span><b>'+escapeHTML(data.phone_number)+'</b></div>':'Aucun compte enregistré.';if($('payout-account-summary'))$('payout-account-summary').innerHTML=summary;if($('withdraw-payout-summary'))$('withdraw-payout-summary').innerHTML=summary;if(data){if($('payout-country'))$('payout-country').value=data.country_code;if($('payout-name'))$('payout-name').value=data.recipient_name;if($('payout-provider'))$('payout-provider').value=data.provider;if($('payout-phone'))$('payout-phone').value=data.phone_number}}
-async function savePayoutAccount(){const country=$('payout-country').value,name=$('payout-name').value.trim(),provider=$('payout-provider').value,phone=$('payout-phone').value.trim();if(country!=='TG'){setMessage('payout-account-message','Ce pays n’est pas encore activé pour les retraits.');return}if(name.length<3){setMessage('payout-account-message','Saisissez le nom complet du titulaire.');return}if(!/^[+0-9 ()-]{7,20}$/.test(phone)||phone.replace(/\D/g,'').length<8){setMessage('payout-account-message','Vérifiez le numéro Mobile Money.');return}const button=$('save-payout-account');button.disabled=true;const {data:{user}}=await client.auth.getUser();const {error}=await client.from('payout_accounts').upsert({user_id:user.id,country_code:country,recipient_name:name,provider,phone_number:phone,updated_at:new Date().toISOString()},{onConflict:'user_id'});button.disabled=false;if(error){setMessage('payout-account-message',error.message);return}setMessage('payout-account-message','Coordonnées enregistrées avec succès.','success');await loadPayoutAccount()}
+async function loadPayoutAccount(){
+ if(!client)return;
+ const {data,error}=await client.from('payout_accounts').select('country_code,recipient_name,provider,phone_number,updated_at,saspay_network,currency_code').maybeSingle();
+ if(error){console.error(error);return}
+ const summary=data?'<div class="profile-line"><span>Titulaire</span><b>'+escapeHTML(data.recipient_name)+'</b></div><div class="profile-line"><span>Pays</span><b>'+escapeHTML(data.country_code)+'</b></div><div class="profile-line"><span>Opérateur</span><b>'+escapeHTML(data.provider)+'</b></div><div class="profile-line"><span>Numéro</span><b>'+escapeHTML(data.phone_number)+'</b></div>':'Aucun compte enregistré.';
+ if($('payout-account-summary'))$('payout-account-summary').innerHTML=summary;if($('withdraw-payout-summary'))$('withdraw-payout-summary').innerHTML=summary;
+ if(data){
+  if($('payout-country'))$('payout-country').value=data.country_code;
+  updatePayoutProviders();
+  if($('payout-provider'))$('payout-provider').value=data.provider;
+  if($('payout-name'))$('payout-name').value=data.recipient_name;
+  if($('payout-phone'))$('payout-phone').value=data.phone_number;
+ }
+}
+async function savePayoutAccount(){
+ const country=$('payout-country').value,name=$('payout-name').value.trim(),provider=$('payout-provider').value,phone=$('payout-phone').value.trim();
+ const method=saspayMethods.find(x=>x.country===country&&x.provider===provider);
+ if(!method){setMessage('payout-account-message','Cette méthode de retrait n’est pas confirmée sur votre compte SasPay.');return}
+ if(name.length<3){setMessage('payout-account-message','Saisissez le nom complet du titulaire.');return}
+ if(!/^[+0-9 ()-]{7,22}$/.test(phone)){setMessage('payout-account-message','Vérifiez le numéro Mobile Money.');return}
+ const button=$('save-payout-account');button.disabled=true;
+ try{
+  const {data:{user}}=await client.auth.getUser();
+  const {error}=await client.from('payout_accounts').upsert({user_id:user.id,country_code:country,recipient_name:name,provider,phone_number:phone,saspay_network:method.network,currency_code:method.currency||countryCurrency(country),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)throw error;
+  setMessage('payout-account-message','Coordonnées enregistrées. Les retraits restent soumis à la validation et à l’activation des versements SasPay.','success');await loadPayoutAccount();
+ }catch(e){setMessage('payout-account-message',e.message||'Impossible d’enregistrer les coordonnées.')}
+ finally{button.disabled=false}
+}
+async function loadWithdrawalHistory(){
 async function loadWithdrawalHistory(){
  const {data:{user}}=await client.auth.getUser();if(!user)return;
  const {data,error}=await client.from('withdrawal_requests').select('id,amount,status,provider,recipient_name,country_code,created_at,resolved_at,saspay_payout_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
