@@ -114,12 +114,31 @@
   <button type="button" data-country="Burkina Faso" data-flag="🇧🇫" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇧🇫 Burkina Faso <small>XOF</small></button>
  </div>
  </div>
- <label for="withdraw-provider">Opérateur de réception</label><select id="withdraw-provider" class="field"><option value="TMoney">TMoney</option><option value="Moov Money">Moov Money</option></select>
- <label for="withdraw-phone">Numéro de réception</label><input id="withdraw-phone" class="field" inputmode="tel" placeholder="Numéro Mobile Money" required>
+ <input id="withdraw-provider" type="hidden" value="TMoney">
+ <label for="withdraw-phone">Numéro de réception</label><input id="withdraw-phone" class="field" inputmode="tel" placeholder="Utilisez le compte enregistré" disabled>
  <label for="withdraw-amount">Montant (FCFA)</label><input id="withdraw-amount" class="field" type="number" min="2000" placeholder="Minimum 2 000" required>
- <div class="payment-note" id="withdraw-country-note"><span>ⓘ</span> Les retraits sont actuellement disponibles uniquement au Togo. Le montant sera réservé jusqu’à validation de la demande.</div>
+ <div class="payment-note" id="withdraw-country-note"><span>ⓘ</span> Le retrait sera envoyé sur le compte enregistré dans la rubrique Banque. Le montant est réservé jusqu’à validation.</div>
  <button class="btn btn-primary btn-block" onclick="submitWithdrawal()">Envoyer la demande →</button><p id="withdraw-message" class="notice" role="status"></p></div>
- <div class="section-title"><div><span class="eyebrow">SUIVI</span><h2>Historique des demandes</h2></div></div><div id="withdraw-history" class="list-card empty-state">Aucune demande enregistrée.</div>
+ <div class="section-title"><div><span class="eyebrow">SUIVI</span><h2>Historique des demandes</h2></div></div><div class="form-card saved-payout-summary"><div class="section-title"><div><span class="eyebrow">COMPTE DE RÉCEPTION</span><h2>Compte enregistré</h2></div></div><div id="withdraw-payout-summary">Chargement des coordonnées…</div><button class="btn btn-ghost btn-block" onclick="guardPage('bank')">Modifier mon compte de réception</button></div><div class="section-title"><div><span class="eyebrow">SUIVI</span><h2>Historique des demandes</h2></div></div><div id="withdraw-history" class="list-card empty-state">Aucune demande enregistrée.</div>
+</section>
+<section id="page-bank" class="page hidden member-page">
+ <div class="page-heading"><span class="eyebrow">SÉCURITÉ DES RETRAITS</span><h1>Mon <em>compte de réception</em></h1><p>Enregistrez le compte sur lequel vous souhaitez recevoir vos retraits.</p></div>
+ <div class="form-card">
+  <label for="payout-country">Pays du compte</label><select id="payout-country" class="field"><option value="TG">🇹🇬 Togo</option><option value="BJ" disabled>Bénin — activation à confirmer</option><option value="CI" disabled>Côte d’Ivoire — activation à confirmer</option><option value="SN" disabled>Sénégal — activation à confirmer</option><option value="BF" disabled>Burkina Faso — activation à confirmer</option><option value="CM" disabled>Cameroun — activation à confirmer</option></select>
+  <label for="payout-name">Nom du titulaire du compte</label><input id="payout-name" class="field" autocomplete="name" placeholder="Nom et prénoms tels qu’enregistrés" required>
+  <label for="payout-provider">Opérateur de réception</label><select id="payout-provider" class="field"><option value="TMoney">TMoney</option><option value="Moov Money">Moov Money</option></select>
+  <label for="payout-phone">Numéro Mobile Money</label><input id="payout-phone" class="field" inputmode="tel" autocomplete="tel" placeholder="Ex. 90 00 00 00" required>
+  <p class="payment-note"><span>ⓘ</span> Pour le moment, seuls les comptes Mobile Money du Togo sont activés pour les retraits.</p>
+  <button class="btn btn-primary btn-block" id="save-payout-account" onclick="savePayoutAccount()">Enregistrer mes coordonnées →</button><p id="payout-account-message" class="notice" role="status"></p>
+ </div>
+ <div class="form-card"><div class="section-title"><div><span class="eyebrow">COMPTE ACTUEL</span><h2>Coordonnées enregistrées</h2></div></div><div id="payout-account-summary" class="empty-state">Aucun compte enregistré.</div></div>
+ <button class="btn btn-ghost btn-block" onclick="guardPage('withdraw')">Retour aux retraits</button>
+</section>
+<section id="page-about" class="page hidden member-page">
+ <div class="about-hero"><span class="eyebrow">DÉCOUVRIR NOVESTRA</span><h1>Construire des perspectives <em>durables.</em></h1><p>Un espace numérique consacré à la découverte de projets et au suivi des opérations de ses membres.</p></div>
+ <div class="about-visual-grid"><div class="about-visual about-energy"><span>ÉNERGIE</span><b>Imaginer des solutions plus durables</b></div><div class="about-visual about-industry"><span>INDUSTRIE</span><b>Encourager l’innovation productive</b></div><div class="about-visual about-tech"><span>TECHNOLOGIE</span><b>Faciliter l’accès aux outils numériques</b></div></div>
+ <div class="form-card about-copy"><span class="eyebrow">NOTRE RAISON D’ÊTRE</span><h2>À propos de NOVESTRA</h2><p>NOVESTRA présente un espace numérique consacré à la découverte de projets et au suivi des opérations de ses membres. Notre ambition éditoriale est de mettre en valeur les initiatives dans les domaines de l’énergie, de l’industrie et des technologies.</p><h3>Notre vision</h3><p>Favoriser une culture de transparence, de responsabilité et d’innovation, en donnant aux membres des informations compréhensibles sur les services disponibles.</p><h3>Nos engagements</h3><ul><li>Présenter clairement les fonctionnalités et leurs conditions.</li><li>Protéger les informations personnelles et limiter leur utilisation.</li><li>Afficher les opérations financières avec leur statut réel.</li><li>Ne jamais présenter un rendement comme garanti.</li></ul><p class="about-disclaimer"><b>Note importante :</b> cette présentation est illustrative. Les éléments institutionnels, chiffres, partenaires, images et engagements opérationnels doivent être confirmés par NOVESTRA avant publication comme informations officielles. Les visuels sont illustratifs.</p></div>
+ <div class="form-card about-copy"><span class="eyebrow">CONFIDENTIALITÉ</span><h2>Protection des données</h2><p>Les données de compte et les coordonnées de paiement sont utilisées pour fournir les services demandés, sécuriser l’accès, traiter les opérations et répondre aux demandes d’assistance.</p><h3>Données concernées</h3><p>Selon les fonctionnalités utilisées : numéro de téléphone, informations de profil, historique des dépôts et retraits, et coordonnées de réception enregistrées.</p><h3>Accès et sécurité</h3><p>L’accès aux informations financières doit être limité au membre concerné et aux personnes habilitées pour le traitement des opérations. Les clés secrètes des prestataires ne doivent jamais être publiées dans le navigateur ni partagées dans un message.</p><h3>Vos demandes</h3><p>Pour toute demande d’accès, de correction ou de suppression, contactez le support NOVESTRA par le canal officiel lorsqu’il sera publié.</p><p class="about-disclaimer">Politique indicative à compléter avec l’identité juridique, l’adresse, les coordonnées du responsable de traitement, les durées de conservation et les droits applicables avant publication définitive.</p></div>
 </section>
 <section id="page-team" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">COMMUNAUTÉ NOVESTRA</span><h1>Mon <em>équipe</em></h1><p>Invitez vos proches à découvrir NOVESTRA.</p></div>
@@ -142,7 +161,7 @@
   <article class="profile-finance-card"><div><span>TOTAL DÉPÔTS</span><strong id="profile-total-deposits">0 FCFA</strong></div><span class="profile-finance-icon finance-deposit">↓</span></article>
   <article class="profile-finance-card"><div><span>TOTAL RETRAITS</span><strong id="profile-total-withdrawals">0 FCFA</strong></div><span class="profile-finance-icon finance-withdraw">↑</span></article>
  </div>
- <div class="section-title profile-section-title"><div><span class="eyebrow">▥ STATISTIQUES</span></div></div>
+ <div class="profile-line bonus-line"><span>Bonus de bienvenue</span><b id="profile-welcome-bonus">1 000 FCFA · Bloqué</b></div><div class="section-title profile-section-title"><div><span class="eyebrow">▥ STATISTIQUES</span></div></div>
  <div class="profile-stat-grid">
   <article><strong id="profile-referral-count">0</strong><span>PARRAINAGES</span></article>
   <article><strong id="profile-stat-deposits">0 F</strong><span>DÉPÔTS</span></article>
@@ -155,9 +174,9 @@
   <button onclick="guardPage('wallet')"><span class="quick-history">▤</span><b>HISTORIQUE</b></button>
   <button onclick="guardPage('team')"><span class="quick-team">♧</span><b>ÉQUIPE</b></button>
   <button onclick="guardPage('shop')"><span class="quick-shop">▣</span><b>BOUTIQUE</b></button>
-  <button onclick="showToast('Les informations de présentation de NOVESTRA seront bientôt disponibles.')"><span class="quick-about">i</span><b>À PROPOS</b></button>
+  <button onclick="showPage('about')"><span class="quick-about">i</span><b>À PROPOS</b></button>
   <button onclick="showToast('Le support NOVESTRA sera bientôt disponible.')"><span class="quick-support">?</span><b>SUPPORT</b></button>
-  <button onclick="showToast('Les services bancaires ne sont pas encore disponibles.')"><span class="quick-bank">▥</span><b>BANQUE</b></button>
+  <button onclick="guardPage('bank')"><span class="quick-bank">▥</span><b>BANQUE</b></button>
  </div>
  <div class="form-card profile-details">
   <div class="profile-line"><span>Code de parrainage</span><b id="profile-code">—</b></div>
