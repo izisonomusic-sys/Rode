@@ -1,5 +1,5 @@
-const CACHE_NAME='novestra-shell-v6';
-const APP_SHELL=['./','./index.html','./style.css?v=20261204-5','./manifest.webmanifest?v=20261204-5','./icons/icon-192.svg','./icons/icon-512.svg'];
+const CACHE_NAME='novestra-shell-v7';
+const APP_SHELL=['./','./index.html','./script.js?v=20261204-6','./config.js?v=20261204-6','./style.css?v=20261204-6','./manifest.webmanifest?v=20261204-6','./icons/icon-192.svg','./icons/icon-512.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',event=>{const request=event.request,url=new URL(request.url);if(request.method!=='GET'||url.origin!==self.location.origin)return;if(url.pathname.includes('/rest/')||url.pathname.includes('/auth/')||url.pathname.includes('/functions/'))return;event.respondWith(fetch(request).then(response=>{if(response.ok&&['style','script','image','font'].includes(request.destination)){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}return response;}).catch(()=>caches.match(request).then(cached=>cached||caches.match('./index.html'))));});
