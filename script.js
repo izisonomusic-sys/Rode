@@ -92,6 +92,8 @@ async function loadSasPayMethods(){
   console.error('Catalogue SasPay indisponible',e);
   saspayMethods=[];
   renderDepositMethods(selectedCountry);updatePayoutProviders();
+  const caption=$('provider-caption');
+  if(caption)caption.textContent='Erreur SasPay : '+(e?.message||'réponse du catalogue illisible')+'. Les opérateurs ne sont pas affichés pour éviter de proposer un réseau incorrect.';
  }
 }
 function renderDepositMethods(country){
