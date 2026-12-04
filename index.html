@@ -17,7 +17,7 @@
 </header>
 <main id="main-content">
 <section id="page-register" class="page auth-page">
- <div class="auth-visual"><div class="visual-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="visual-copy"><span class="eyebrow">BIENVENUE DANS VOTRE ESPACE</span><h1>Construisons<br><em>la suite ensemble.</em></h1><p>Un espace personnel pour suivre vos projets, vos opérations et votre communauté.</p></div><div class="visual-foot">INVESTIR • CONSTRUIRE • PROSPÉRER</div></div>
+ <div class="auth-visual"><div class="visual-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="visual-copy"><span class="eyebrow">INVESTIR • CONSTRUIRE • PROSPÉRER</span><h1>Créer un compte<br><em>NOVESTRA</em></h1><p>Rejoignez votre espace personnel et construisez la suite avec nous.</p></div><div class="visual-foot">INVESTIR • CONSTRUIRE • PROSPÉRER</div></div>
  <div class="auth-card"><div class="auth-heading"><span class="eyebrow">COMMENCEZ ICI</span><h2>Créer mon compte</h2><p>Quelques informations pour ouvrir votre espace NOVESTRA.</p></div>
  <form id="register-form" onsubmit="event.preventDefault();register()">
   <label for="register-country">Pays</label><select id="register-country" class="field"><option value="+228">🇹🇬 Togo (+228)</option><option value="+229">🇧🇯 Bénin (+229)</option><option value="+225">🇨🇮 Côte d’Ivoire (+225)</option><option value="+221">🇸🇳 Sénégal (+221)</option><option value="+223">🇲🇱 Mali (+223)</option><option value="+226">🇧🇫 Burkina Faso (+226)</option><option value="+237">🇨🇲 Cameroun (+237)</option><option value="+234">🇳🇬 Nigeria (+234)</option><option value="+233">🇬🇭 Ghana (+233)</option><option value="+33">🇫🇷 France (+33)</option></select>
@@ -29,7 +29,7 @@
  </form><p class="auth-switch">Vous avez déjà un compte ? <button onclick="showPage('auth')">Se connecter</button></p><p class="legal-note">En créant un compte, vous acceptez les conditions d’utilisation de NOVESTRA.</p></div>
 </section>
 <section id="page-auth" class="page auth-page hidden">
- <div class="auth-visual login-visual"><div class="visual-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="visual-copy"><span class="eyebrow">HEUREUX DE VOUS REVOIR</span><h1>Votre espace.<br><em>Votre progression.</em></h1><p>Retrouvez vos informations et vos projets depuis votre espace personnel.</p></div><div class="visual-foot">VOTRE ESPACE NOVESTRA</div></div>
+ <div class="auth-visual login-visual"><div class="visual-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="visual-copy"><span class="eyebrow">INVESTIR • CONSTRUIRE • PROSPÉRER</span><h1>Heureux de vous<br><em>revoir.</em></h1><p>Connectez-vous à votre espace personnel NOVESTRA.</p></div><div class="visual-foot">VOTRE ESPACE NOVESTRA</div></div>
  <div class="auth-card"><div class="auth-heading"><span class="eyebrow">ESPACE MEMBRE</span><h2>Connexion</h2><p>Connectez-vous pour continuer.</p></div>
  <form onsubmit="event.preventDefault();login()"><label for="login-country">Pays</label><select id="login-country" class="field"><option value="+228">🇹🇬 Togo (+228)</option><option value="+229">🇧🇯 Bénin (+229)</option><option value="+225">🇨🇮 Côte d’Ivoire (+225)</option><option value="+221">🇸🇳 Sénégal (+221)</option><option value="+223">🇲🇱 Mali (+223)</option><option value="+226">🇧🇫 Burkina Faso (+226)</option><option value="+237">🇨🇲 Cameroun (+237)</option><option value="+234">🇳🇬 Nigeria (+234)</option><option value="+233">🇬🇭 Ghana (+233)</option><option value="+33">🇫🇷 France (+33)</option></select>
  <label for="login-phone">Numéro de téléphone</label><input id="login-phone" class="field" inputmode="tel" autocomplete="tel-national" placeholder="Votre numéro" required>
@@ -57,10 +57,12 @@
  <div class="filter-row"><button class="filter active" onclick="filterSector('tous',this)">Tout</button><button class="filter" onclick="filterSector('energie',this)">Énergie</button><button class="filter" onclick="filterSector('industrie',this)">Industrie</button><button class="filter" onclick="filterSector('technologie',this)">Technologie</button></div>
  <div id="sector-results" class="catalog-grid"><div class="empty-state">Chargement du catalogue…</div></div>
 </section>
-<section id="page-offers" class="page hidden member-page">
- <div class="page-heading"><span class="eyebrow">SÉLECTION NOVESTRA</span><h1>Nos <em>offres</em></h1><p>Consultez les fiches et informations disponibles.</p></div>
- <div class="offer-highlight"><span class="offer-label">ESPACE DÉCOUVERTE</span><h2>Des projets à explorer.</h2><p>Les fiches détaillées sont publiées après vérification des informations.</p><button class="btn btn-light" onclick="guardPage('shop')">Voir le catalogue →</button></div>
- <div id="offers-list" class="catalog-grid"></div>
+<section id="page-investments" class="page hidden member-page">
+ <div class="page-heading"><span class="eyebrow">MON PORTEFEUILLE DE PROJETS</span><h1>Mes <em>investissements</em></h1><p>Retrouvez ici les projets que vous avez achetés, leur montant et leur statut.</p></div>
+ <div class="investment-summary"><div><span>INVESTISSEMENTS</span><strong id="investment-count">0</strong></div><div><span>MONTANT INVESTI</span><strong id="investment-total">0 FCFA</strong></div></div>
+ <div class="filter-row investment-filters"><button class="filter active" data-investment-filter="all" onclick="filterInvestments('all',this)">Tous</button><button class="filter" data-investment-filter="active" onclick="filterInvestments('active',this)">Actifs</button><button class="filter" data-investment-filter="completed" onclick="filterInvestments('completed',this)">Terminés</button></div>
+ <div id="investments-list" class="investment-list"><div class="empty-state">Chargement de vos investissements…</div></div>
+ <button class="btn btn-primary btn-block" onclick="guardPage('shop')">Découvrir les projets →</button>
 </section>
 <section id="page-wallet" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">MON ESPACE FINANCIER</span><h1>Mon <em>portefeuille</em></h1><p>Consultez votre solde et vos mouvements.</p></div>
@@ -107,17 +109,17 @@
 </section>
 <section id="page-profil" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">PARAMÈTRES PERSONNELS</span><h1>Mon <em>profil</em></h1><p>Gérez les informations de votre compte.</p></div>
- <div class="profile-hero"><div class="profile-avatar" id="profile-avatar">N</div><h2 id="profile-phone">Membre NOVESTRA</h2><span class="member-badge">✦ Membre NOVESTRA</span></div>
- <div class="balance-panel profile-balance"><div class="balance-top"><span>▣ SOLDE DISPONIBLE</span><button class="eye-btn" onclick="toggleBalance()">◉</button></div><strong id="profile-balance">0 FCFA</strong><div class="balance-bottom"><span>Portefeuille NOVESTRA</span><span class="balance-chip">● Sécurisé</span></div></div>
+ <div class="profile-hero profile-identity"><div class="profile-avatar" id="profile-avatar">N</div><h2>Compte NOVESTRA</h2><span class="member-badge">✦ Espace membre sécurisé</span></div>
+ <div class="balance-panel profile-account-card"><div class="profile-account-cell"><div class="balance-top"><span>▣ SOLDE DISPONIBLE</span><button class="eye-btn" onclick="toggleBalance()" aria-label="Afficher ou masquer le solde">◉</button></div><strong id="profile-balance">0 FCFA</strong><small>Portefeuille NOVESTRA</small></div><div class="profile-account-divider"></div><div class="profile-account-cell account-number"><span>NUMÉRO DE COMPTE</span><strong id="profile-phone">—</strong><small>Numéro utilisé à l’inscription</small></div><span class="balance-chip">● Sécurisé</span></div>
  <div class="wallet-action-row"><button onclick="guardPage('deposit')"><span>↓</span> Déposer</button><button onclick="guardPage('withdraw')"><span>↑</span> Retirer</button></div>
  <div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Historique financier</h2></div></div><div id="profile-history" class="list-card empty-state">Chargement…</div>
- <div class="form-card profile-details"><div class="profile-line"><span>Numéro de téléphone</span><b id="profile-phone-value">—</b></div><div class="profile-line"><span>Code de parrainage</span><b id="profile-code">—</b></div><div class="profile-line"><span>Statut du compte</span><b class="green-text">Actif</b></div><button class="profile-option" onclick="guardPage('wallet')"><span class="option-icon">▣</span><span><b>Mon portefeuille</b><small>Solde et historique</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Le centre d’aide sera bientôt disponible.')"><span class="option-icon">?</span><span><b>Centre d’aide</b><small>Assistance NOVESTRA</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Les paramètres de sécurité seront bientôt disponibles.')"><span class="option-icon">⌑</span><span><b>Sécurité</b><small>Protection du compte</small></span><strong>›</strong></button><button class="btn btn-danger btn-block" onclick="logout()">Se déconnecter <span>↗</span></button></div>
+ <div class="form-card profile-details"><div class="profile-line"><span>Code de parrainage</span><b id="profile-code">—</b></div><div class="profile-line"><span>Statut du compte</span><b class="green-text">Actif</b></div><button class="profile-option" onclick="guardPage('wallet')"><span class="option-icon">▣</span><span><b>Mon portefeuille</b><small>Solde et historique</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Le centre d’aide sera bientôt disponible.')"><span class="option-icon">?</span><span><b>Centre d’aide</b><small>Assistance NOVESTRA</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Les paramètres de sécurité seront bientôt disponibles.')"><span class="option-icon">⌑</span><span><b>Sécurité</b><small>Protection du compte</small></span><strong>›</strong></button><button class="btn btn-danger btn-block" onclick="logout()">Se déconnecter <span>↗</span></button></div>
 </section>
 </main>
 <nav class="bottom-nav hidden" id="bottom-nav" aria-label="Navigation principale">
  <button data-page="dashboard" onclick="guardPage('dashboard')"><span class="nav-icon">⌂</span><small>Accueil</small></button>
  <button data-page="shop" onclick="guardPage('shop')"><span class="nav-icon">▦</span><small>Boutique</small></button>
- <button data-page="offers" onclick="guardPage('offers')"><span class="nav-icon">✧</span><small>Offres</small></button>
+ <button data-page="investments" onclick="guardPage('investments')"><span class="nav-icon">▤</span><small>Investissements</small></button>
  <button data-page="team" onclick="guardPage('team')"><span class="nav-icon">♧</span><small>Équipe</small></button>
  <button data-page="profil" onclick="guardPage('profil')"><span class="nav-icon">◎</span><small>Moi</small></button>
 </nav>
