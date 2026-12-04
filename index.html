@@ -41,16 +41,20 @@
  <div class="action-grid">
   <button class="action-tile tile-deposit" onclick="guardPage('deposit')"><span class="tile-icon">↓</span><b>Déposer</b><small>Recharger le compte</small></button>
   <button class="action-tile tile-withdraw" onclick="guardPage('withdraw')"><span class="tile-icon">↑</span><b>Retirer</b><small>Demande de retrait</small></button>
-  <button class="action-tile tile-history" onclick="guardPage('wallet')"><span class="tile-icon">◷</span><b>Activité</b><small>Vos opérations</small></button>
+  <button class="action-tile tile-history" onclick="guardPage('wallet')"><span class="tile-icon">◷</span><b>Récompenses</b><small>Bonus et gains journaliers</small></button>
   <button class="action-tile tile-team" onclick="guardPage('team')"><span class="tile-icon">♧</span><b>Mon équipe</b><small>Inviter des membres</small></button>
  </div>
  <button class="support-banner" onclick="showToast('Le support NOVESTRA sera bientôt disponible.')"><span class="support-icon">?</span><span><b>Besoin d’aide ?</b><small>Notre équipe est à votre écoute.</small></span><strong>›</strong></button>
  <div class="section-title"><div><span class="eyebrow">DÉCOUVRIR</span><h2>Nos espaces</h2></div><button class="link-btn" onclick="guardPage('shop')">Tout voir →</button></div>
  <div class="mini-categories"><button onclick="guardPage('shop')"><span class="category-icon blue">▣</span>Projets</button><button onclick="guardPage('shop')"><span class="category-icon green">ϟ</span>Énergie</button><button onclick="guardPage('shop')"><span class="category-icon orange">✧</span>Industrie</button><button onclick="guardPage('team')"><span class="category-icon purple">♧</span>Équipe</button></div>
- <div class="section-title reward-section-heading"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Récompenses</h2></div></div><div class="reward-grid"><article class="reward-card daily-reward-card"><div class="reward-icon">✦</div><div class="reward-copy"><span class="reward-tag">TOUTES LES 24 HEURES</span><h3>Récompense journalière</h3><p>Réclamez 50 FCFA à créditer directement sur votre solde principal.</p><strong>+50 FCFA</strong><small id="daily-reward-countdown">Vérification de votre prochaine récompense…</small></div><button id="daily-reward-button" class="btn btn-primary" onclick="claimDailyReward()">Réclamer</button></article><article class="reward-card quiz-reward-card"><div class="reward-icon">?</div><div class="reward-copy"><span class="reward-tag">BIENTÔT DISPONIBLE</span><h3>Récompense questionnaire</h3><p>Répondez à des questions et découvrez les prochaines récompenses.</p></div><button class="btn btn-ghost" disabled>À venir</button></article></div>
+</section>
+<section id="page-activity" class="page hidden member-page">
+ <div class="page-heading"><span class="eyebrow">ESPACE RÉCOMPENSES</span><h1>Mon <em>activité</em></h1><p>Retrouvez ici vos récompenses disponibles et à venir.</p></div>
+ <div class="section-title"><div><span class="eyebrow">RÉCOMPENSES NOVESTRA</span><h2>Mes récompenses</h2></div></div>
+ <div class="reward-grid">rticle class="reward-card daily-reward-card"><div class="reward-icon">✦</div><div class="reward-copy"><span class="reward-tag">TOUTES LES 24 HEURES</span><h3>Récompense journalière</h3><p>Réclamez 50 FCFA à créditer directement sur votre solde principal.</p><strong>+50 FCFA</strong><small id="daily-reward-countdown">Vérification de votre prochaine récompense…</small></div><button id="daily-reward-button" class="btn btn-primary" onclick="claimDailyReward()">Réclamer</button></article><article class="reward-card quiz-reward-card"><div class="reward-icon">?</div><div class="reward-copy"><span class="reward-tag">BIENTÔT DISPONIBLE</span><h3>Récompense questionnaire</h3><p>Répondez à des questions et découvrez les prochaines récompenses.</p></div><button class="btn btn-ghost" disabled>À venir</button></article></div>
 </section>
 <section id="page-shop" class="page hidden member-page">
- <div class="page-heading"><span class="eyebrow">CATALOGUE NOVESTRA</span><h1>Nos <em>projets</em></h1><p>Explorez les secteurs et les projets disponibles.</p></div>
+ <div class="page-heading"><span class="eyebrow">CATALOGUE NOVESTRA</span><h1>Nos <em>projets</em></h1><p>Explorez les secteurs et les projets disponibles.</p><button class="btn btn-ghost" onclick="guardPage('investments')">Mes investissements →</button></div>
  <div class="sector-hero"><div class="sector-hero-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="sector-hero-copy"><span>INVESTIR • CONSTRUIRE • PROSPÉRER</span><h2>L’énergie de demain<br>se construit aujourd’hui.</h2><p>Découvrez les projets qui accompagnent la transition et l’innovation.</p></div><div class="sector-hero-glow"></div></div>
  <div class="filter-row"><button class="filter active" onclick="filterSector('tous',this)">Tout</button><button class="filter" onclick="filterSector('energie',this)">Énergie</button><button class="filter" onclick="filterSector('industrie',this)">Industrie</button><button class="filter" onclick="filterSector('technologie',this)">Technologie</button></div>
  <div id="sector-results" class="catalog-grid"><div class="empty-state">Chargement du catalogue…</div></div>
@@ -173,6 +177,7 @@
  <div class="profile-quick-grid">
   <button onclick="guardPage('deposit')"><span class="quick-deposit">▣</span><b>DÉPÔT</b></button>
   <button onclick="guardPage('withdraw')"><span class="quick-withdraw">↗</span><b>RETRAIT</b></button>
+  <button onclick="guardPage('wallet')"><span class="quick-history">◷</span><b>HISTORIQUE</b></button>
   <button onclick="guardPage('team')"><span class="quick-team">♧</span><b>ÉQUIPE</b></button>
   <button onclick="guardPage('shop')"><span class="quick-shop">▣</span><b>BOUTIQUE</b></button>
   <button onclick="showPage('about')"><span class="quick-about">i</span><b>À PROPOS</b></button>
@@ -189,7 +194,7 @@
 <nav class="bottom-nav hidden" id="bottom-nav" aria-label="Navigation principale">
  <button data-page="dashboard" onclick="guardPage('dashboard')"><span class="nav-icon">⌂</span><small>Accueil</small></button>
  <button data-page="shop" onclick="guardPage('shop')"><span class="nav-icon">▦</span><small>Boutique</small></button>
- <button data-page="investments" onclick="guardPage('investments')"><span class="nav-icon">▤</span><small>Investissements</small></button>
+ <button data-page="activity" onclick="guardPage('activity')"><span class="nav-icon">✦</span><small>Activité</small></button>
  <button data-page="team" onclick="guardPage('team')"><span class="nav-icon">♧</span><small>Équipe</small></button>
  <button data-page="profil" onclick="guardPage('profil')"><span class="nav-icon">◎</span><small>Moi</small></button>
 </nav>
