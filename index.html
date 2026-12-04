@@ -105,7 +105,8 @@
  </div>
 </div>
  <div class="step-heading step-gap"><span class="step-number">2</span><div><b>Choisir le moyen de paiement</b><small id="provider-caption">Opérateurs disponibles au Togo.</small></div></div>
- <div class="operator-grid"><button class="operator selected" data-provider="TMoney" onclick="selectProvider(this)"><span class="operator-logo tmoney">T</span><b>TMoney</b><small>Togo</small></button><button class="operator" data-provider="Moov Money" onclick="selectProvider(this)"><span class="operator-logo moov">M</span><b>Moov Money</b><small>Togo</small></button></div>
+ <div class="operator-grid"><p class="empty-state">Chargement des moyens de paiement SasPay…</p></div>
+ <div id="deposit-otp-wrap" class="hidden"><label for="deposit-otp">Code OTP requis par l’opérateur</label><input id="deposit-otp" class="field" inputmode="numeric" placeholder="Code ou OTP"><small id="deposit-otp-instructions" class="admin-hint"></small></div>
  <label for="deposit-phone">Numéro du portefeuille</label><input id="deposit-phone" class="field" inputmode="tel" placeholder="Ex. 90 00 00 00">
  <label for="deposit-email">Adresse e-mail (obligatoire pour SasPay)</label><input id="deposit-email" class="field" type="email" inputmode="email" autocomplete="email" placeholder="exemple@email.com" required>
  <label for="deposit-first-name">Prénom</label><input id="deposit-first-name" class="field" autocomplete="given-name" placeholder="Votre prénom" required>
@@ -114,7 +115,7 @@
  <div class="step-heading step-gap"><span class="step-number">3</span><div><b>Montant à recharger</b><small>Choisissez un montant indicatif.</small></div></div>
  <div class="amount-grid"><button onclick="setAmount(3000,this)">3 000 <small>FCFA</small></button><button onclick="setAmount(5000,this)">5 000 <small>FCFA</small></button><button onclick="setAmount(10000,this)">10 000 <small>FCFA</small></button><button onclick="setAmount(15000,this)">15 000 <small>FCFA</small></button><button onclick="setAmount(25000,this)">25 000 <small>FCFA</small></button><button onclick="setAmount(50000,this)">50 000 <small>FCFA</small></button></div>
  <label for="deposit-amount">Autre montant (FCFA)</label><input id="deposit-amount" class="field" type="number" min="3000" placeholder="Saisir le montant" oninput="clearAmountPreset()">
- <div class="payment-note"><span>ⓘ</span> Paiement direct Mobile Money via SasPay. Après avoir appuyé sur Payer, validez la demande reçue sur votre téléphone. Vous restez sur NOVESTRA.</div>
+ <div class="payment-note"><span>ⓘ</span> Paiement traité par SasPay. Selon le moyen choisi, une validation sur téléphone ou une page de paiement sécurisée peut être nécessaire.</div>
  <button class="btn btn-primary btn-block" onclick="continueDeposit()">Payer <span>→</span></button><p id="deposit-message" class="notice" role="status"></p><div id="deposit-live-status" class="payment-note hidden" aria-live="polite"><span>ⓘ</span><div><b>Confirmation Mobile Money</b><p id="deposit-live-message">En attente de la validation sur votre téléphone.</p><small id="deposit-live-reference"></small><button type="button" class="btn btn-ghost btn-block" id="verify-deposit-button" onclick="verifyDepositStatus()">Vérifier le paiement</button></div></div></div>
 </section>
 <section id="page-payment" class="page hidden member-page">
@@ -125,7 +126,7 @@
  <button class="btn btn-ghost btn-block" onclick="showPage('deposit')">Modifier les informations</button>
 </section>
 <section id="page-withdraw" class="page hidden member-page">
- <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Retrait minimum : 2 000 FCFA.</p></div>
+ <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Retrait minimum : 2 000 FCFA. Le solde est réservé jusqu’à la résolution de la demande.</p></div>
  <div class="deposit-summary"><span>Solde disponible</span><strong id="withdraw-balance">0 FCFA</strong></div>
  <div class="form-card"><div class="step-heading"><span class="step-number">1</span><div><b>Pays de réception</b><small>Sélectionnez votre pays.</small></div></div>
  <div class="country-picker" id="withdraw-country-picker">
@@ -149,11 +150,11 @@
 <section id="page-bank" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">SÉCURITÉ DES RETRAITS</span><h1>Mon <em>compte de réception</em></h1><p>Enregistrez le compte sur lequel vous souhaitez recevoir vos retraits.</p></div>
  <div class="form-card">
-  <label for="payout-country">Pays du compte</label><select id="payout-country" class="field"><option value="TG">🇹🇬 Togo</option><option value="BJ" disabled>Bénin — activation à confirmer</option><option value="CI" disabled>Côte d’Ivoire — activation à confirmer</option><option value="SN" disabled>Sénégal — activation à confirmer</option><option value="BF" disabled>Burkina Faso — activation à confirmer</option><option value="CM" disabled>Cameroun — activation à confirmer</option></select>
+  <label for="payout-country">Pays du compte</label><select id="payout-country" class="field" onchange="updatePayoutProviders()"><option value="TG">🇹🇬 Togo</option><option value="BJ">🇧🇯 Bénin</option><option value="CI">🇨🇮 Côte d’Ivoire</option><option value="SN">🇸🇳 Sénégal</option><option value="BF">🇧🇫 Burkina Faso</option><option value="CM">🇨🇲 Cameroun</option></select>
   <label for="payout-name">Nom du titulaire du compte</label><input id="payout-name" class="field" autocomplete="name" placeholder="Nom et prénoms tels qu’enregistrés" required>
-  <label for="payout-provider">Opérateur de réception</label><select id="payout-provider" class="field"><option value="TMoney">TMoney</option><option value="Moov Money">Moov Money</option></select>
+  <label for="payout-provider">Opérateur de réception</label><select id="payout-provider" class="field" onchange="updatePayoutProviders()"><option value="">Chargement des méthodes SasPay…</option></select>
   <label for="payout-phone">Numéro Mobile Money</label><input id="payout-phone" class="field" inputmode="tel" autocomplete="tel" placeholder="Ex. 90 00 00 00" required>
-  <p class="payment-note"><span>ⓘ</span> Pour le moment, seuls les comptes Mobile Money du Togo sont activés pour les retraits.</p>
+  <p class="payment-note" id="payout-method-note"><span>ⓘ</span> Les méthodes affichées proviennent du catalogue SasPay de votre compte marchand. Les versements nécessitent l’activation des payouts.</p>
   <button class="btn btn-primary btn-block" id="save-payout-account" onclick="savePayoutAccount()">Enregistrer mes coordonnées →</button><p id="payout-account-message" class="notice" role="status"></p>
  </div>
  <div class="form-card"><div class="section-title"><div><span class="eyebrow">COMPTE ACTUEL</span><h2>Coordonnées enregistrées</h2></div></div><div id="payout-account-summary" class="empty-state">Aucun compte enregistré.</div></div>
