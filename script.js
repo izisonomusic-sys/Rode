@@ -79,6 +79,8 @@ async function renderOffers(){const box=$('offers-list');if(!box)return;box.inne
 function toggleCountryPicker(menuId){const menu=$(menuId);if(!menu)return;const opening=menu.classList.contains('hidden');document.querySelectorAll('.country-menu').forEach(x=>x.classList.add('hidden'));menu.classList.toggle('hidden',!opening);const trigger=menu.parentElement.querySelector('.country-trigger');if(trigger)trigger.setAttribute('aria-expanded',String(opening))}
 function countryIso(country){return ({'Togo':'TG','Bénin':'BJ','Côte d’Ivoire':'CI','Sénégal':'SN','Burkina Faso':'BF','Cameroun':'CM'})[country]||''}
 function countryCurrency(code){return code==='CM'?'XAF':'XOF'}
+function countryName(code){return ({TG:'Togo',BJ:'Bénin',CI:'Côte d’Ivoire',SN:'Sénégal',BF:'Burkina Faso',CM:'Cameroun'})[code]||'Togo'}
+function countryFlag(code){return ({TG:'🇹🇬',BJ:'🇧🇯',CI:'🇨🇮',SN:'🇸🇳',BF:'🇧🇫',CM:'🇨🇲'})[code]||'🏳️'}
 async function loadSasPayMethods(){
  if(!client)return;
  try{
@@ -177,6 +179,10 @@ async function verifyDepositStatus(automatic=false){
 }
 async function submitWithdrawal(){
  const amount=Number($('withdraw-amount').value);
+ const {data:account,error:accountError}=await client.from('payout_accounts').select('country_code,provider,saspay_network').maybeSingle();
+ if(accountError||!account){setMessage('withdraw-message','Enregistrez d’abord votre compte de réception dans la rubrique Banque.');return}
+ if(account.country_code!==countryIso(selectedWithdrawalCountry)){setMessage('withdraw-message','Le pays sélectionné ne correspond pas au compte enregistré. Modifiez d’abord votre compte de réception dans la rubrique Banque.');return}
+ if(!account.saspay_network){setMessage('withdraw-message','La méthode de retrait de ce compte doit être confirmée dans le catalogue SasPay.');return}
  if(!Number.isSafeInteger(amount)||amount<2000){setMessage('withdraw-message','Retrait minimum : 2 000 FCFA.');return}
  const button=document.querySelector('#page-withdraw button[onclick="submitWithdrawal()"]');if(button)button.disabled=true;
  setMessage('withdraw-message','Enregistrement de votre demande pour validation par l’administration…');
@@ -195,6 +201,8 @@ async function loadPayoutAccount(){
  const summary=data?'<div class="profile-line"><span>Titulaire</span><b>'+escapeHTML(data.recipient_name)+'</b></div><div class="profile-line"><span>Pays</span><b>'+escapeHTML(data.country_code)+'</b></div><div class="profile-line"><span>Opérateur</span><b>'+escapeHTML(data.provider)+'</b></div><div class="profile-line"><span>Numéro</span><b>'+escapeHTML(data.phone_number)+'</b></div>':'Aucun compte enregistré.';
  if($('payout-account-summary'))$('payout-account-summary').innerHTML=summary;if($('withdraw-payout-summary'))$('withdraw-payout-summary').innerHTML=summary;
  if(data){
+  selectedWithdrawalCountry=countryName(data.country_code);
+  if($('withdraw-country-label'))$('withdraw-country-label').textContent=countryFlag(data.country_code)+' '+selectedWithdrawalCountry;
   if($('payout-country'))$('payout-country').value=data.country_code;
   updatePayoutProviders();
   if($('payout-provider'))$('payout-provider').value=data.provider;
