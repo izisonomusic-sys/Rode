@@ -53,3 +53,11 @@
 .tile-team{background:#eee5fb}.tile-team .tile-icon{background:#7650ad;color:#fff}
 .action-tile b{color:#173945}.action-tile small{color:#526a72}
 @media(max-width:380px){.profile-quick-grid{gap:6px}.profile-quick-grid button{min-height:78px;border-radius:15px}.profile-quick-grid button>b{font-size:7px}.profile-stat-grid{gap:6px}.profile-stat-grid span{font-size:7px}}
+
+/* Bonus de bienvenue visible dans le formulaire d'inscription */
+.welcome-bonus-banner{display:flex;gap:13px;align-items:flex-start;margin:0 0 22px;padding:15px;border:1px solid #b8e8d5;border-radius:16px;background:linear-gradient(120deg,#eafaf2,#f3fbff);box-shadow:0 6px 18px #0b765b0d}
+.welcome-bonus-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#087f60;color:#fff;font-size:20px}
+.welcome-bonus-banner strong{display:block;color:#075e4e;font:800 14px Manrope,sans-serif;margin:1px 0 5px}
+.welcome-bonus-banner p{margin:0;color:#355b58;font-size:11px;line-height:1.65}
+.cfa-coverage-note{margin:0 0 10px;color:#6c7f85;font-size:10px;line-height:1.6}
+.country-currency{float:right;color:#0b806f;font-size:9px;font-weight:800}
