@@ -19,6 +19,7 @@
 <section id="page-register" class="page auth-page">
  <div class="auth-visual"><div class="visual-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="visual-copy"><span class="eyebrow">INVESTIR • CONSTRUIRE • PROSPÉRER</span><h1>Créer un compte<br><em>NOVESTRA</em></h1><p>Rejoignez votre espace personnel et construisez la suite avec nous.</p></div><div class="visual-foot">INVESTIR • CONSTRUIRE • PROSPÉRER</div></div>
  <div class="auth-card"><div class="auth-heading"><span class="eyebrow">COMMENCEZ ICI</span><h2>Créer mon compte</h2><p>Quelques informations pour ouvrir votre espace NOVESTRA.</p></div>
+ <div class="welcome-bonus-banner" role="note" aria-label="Bonus de bienvenue"><span class="welcome-bonus-icon">🎁</span><div><strong>Bonus de bienvenue : 1 000 FCFA</strong><p>Offert dès la création de votre compte et crédité dans votre portefeuille principal. Ce bonus reste bloqué jusqu’à ce que vous ayez effectué un dépôt confirmé et investi dans un projet NOVESTRA.</p></div></div>
  <form id="register-form" onsubmit="event.preventDefault();register()">
 <label class="sr-only" for="register-phone">Numéro de téléphone</label><div class="phone-combo"><span class="field-icon">▣</span><select id="register-country" class="field country-code" aria-label="Indicatif du pays"><option value="+228">🇹🇬 228</option><option value="+229">🇧🇯 229</option><option value="+225">🇨🇮 225</option><option value="+221">🇸🇳 221</option><option value="+223">🇲🇱 223</option><option value="+226">🇧🇫 226</option><option value="+237">🇨🇲 237</option><option value="+234">🇳🇬 234</option><option value="+233">🇬🇭 233</option><option value="+33">🇫🇷 33</option></select><input id="register-phone" class="field phone-number" inputmode="tel" autocomplete="tel-national" placeholder="Numéro de téléphone" required></div>
   <label for="register-password">Mot de passe</label><div class="password-field"><input id="register-password" class="field" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum" required><button type="button" onclick="togglePassword('register-password',this)">Afficher</button></div>
@@ -72,7 +73,25 @@
  <div class="page-heading"><span class="eyebrow">PORTEFEUILLE NOVESTRA</span><h1>Faire un <em>dépôt</em></h1><p>Préparez une recharge de votre portefeuille.</p></div>
  <div class="deposit-summary"><span>Solde disponible</span><strong id="deposit-balance">0 FCFA</strong></div>
  <div class="form-card"><div class="step-heading"><span class="step-number">1</span><div><b>Pays de paiement</b><small>Sélectionnez votre pays.</small></div></div>
- <div class="country-grid"><button class="country-option" data-country="Cameroun" onclick="selectCountry(this)">🇨🇲 <span>Cameroun</span></button><button class="country-option" data-country="Tchad" onclick="selectCountry(this)">🇹🇩 <span>Tchad</span></button><button class="country-option" data-country="Burkina Faso" onclick="selectCountry(this)">🇧🇫 <span>Burkina Faso</span></button><button class="country-option" data-country="Côte d’Ivoire" onclick="selectCountry(this)">🇨🇮 <span>Côte d’Ivoire</span></button><button class="country-option" data-country="Niger" onclick="selectCountry(this)">🇳🇪 <span>Niger</span></button><button class="country-option selected" data-country="Togo" onclick="selectCountry(this)">🇹🇬 <span>Togo</span></button><button class="country-option" data-country="Bénin" onclick="selectCountry(this)">🇧🇯 <span>Bénin</span></button><button class="country-option" data-country="Guinée" onclick="selectCountry(this)">🇬🇳 <span>Guinée</span></button><button class="country-option" data-country="Sénégal" onclick="selectCountry(this)">🇸🇳 <span>Sénégal</span></button><button class="country-option" data-country="Mali" onclick="selectCountry(this)">🇲🇱 <span>Mali</span></button><button class="country-option" data-country="Congo (RDC)" onclick="selectCountry(this)">🇨🇩 <span>Congo (RDC)</span></button><button class="country-option" data-country="Guinée-Bissau" onclick="selectCountry(this)">🇬🇼 <span>Guinée-Bissau</span></button></div>
+ <div class="country-picker" id="deposit-country-picker"><p class="cfa-coverage-note">Pays de la zone CFA : XOF (UEMOA) et XAF (CEMAC). La sélection d’un pays ne signifie pas que ses paiements sont déjà activés : les opérateurs doivent être confirmés et configurés avec SasPay avant toute transaction.</p>
+ <button type="button" class="country-trigger" onclick="toggleCountryPicker('deposit-country-menu')" aria-expanded="false"><span><small>PAYS SÉLECTIONNÉ</small><strong id="deposit-country-label">🇹🇬 Togo</strong></span><b>⌄</b></button>
+ <div class="country-menu hidden" id="deposit-country-menu">
+  <button type="button" data-country="Bénin" data-flag="🇧🇯" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇧🇯 Bénin <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Burkina Faso" data-flag="🇧🇫" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇧🇫 Burkina Faso <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Côte d’Ivoire" data-flag="🇨🇮" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇨🇮 Côte d’Ivoire <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Guinée-Bissau" data-flag="🇬🇼" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇬🇼 Guinée-Bissau <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Mali" data-flag="🇲🇱" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇲🇱 Mali <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Niger" data-flag="🇳🇪" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇳🇪 Niger <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Sénégal" data-flag="🇸🇳" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇸🇳 Sénégal <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Togo" data-flag="🇹🇬" data-currency="XOF" onclick="selectCountry(this,'deposit')">🇹🇬 Togo <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Cameroun" data-flag="🇨🇲" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇨🇲 Cameroun <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="République centrafricaine" data-flag="🇨🇫" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇨🇫 République centrafricaine <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Tchad" data-flag="🇹🇩" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇹🇩 Tchad <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Congo (Brazzaville)" data-flag="🇨🇬" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇨🇬 Congo (Brazzaville) <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Guinée équatoriale" data-flag="🇬🇶" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇬🇶 Guinée équatoriale <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Gabon" data-flag="🇬🇦" data-currency="XAF" onclick="selectCountry(this,'deposit')">🇬🇦 Gabon <small class="country-currency">XAF</small></button>
+ </div>
+</div>
  <div class="step-heading step-gap"><span class="step-number">2</span><div><b>Choisir le moyen de paiement</b><small id="provider-caption">Opérateurs disponibles au Togo.</small></div></div>
  <div class="operator-grid"><button class="operator selected" data-provider="TMoney" onclick="selectProvider(this)"><span class="operator-logo tmoney">T</span><b>TMoney</b><small>Togo</small></button><button class="operator" data-provider="Moov Money" onclick="selectProvider(this)"><span class="operator-logo moov">M</span><b>Moov Money</b><small>Togo</small></button></div>
  <label for="deposit-phone">Numéro du portefeuille</label><input id="deposit-phone" class="field" inputmode="tel" placeholder="Ex. 90 00 00 00">
@@ -92,10 +111,30 @@
 <section id="page-withdraw" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Retrait minimum : 2 000 FCFA.</p></div>
  <div class="deposit-summary"><span>Solde disponible</span><strong id="withdraw-balance">0 FCFA</strong></div>
- <div class="form-card"><label for="withdraw-provider">Opérateur de réception</label><select id="withdraw-provider" class="field"><option value="TMoney">TMoney</option><option value="Moov Money">Moov Money</option></select>
+ <div class="form-card"><div class="step-heading"><span class="step-number">1</span><div><b>Pays de réception</b><small>Sélectionnez votre pays.</small></div></div>
+ <div class="country-picker" id="withdraw-country-picker"><p class="cfa-coverage-note">Pays de la zone CFA : XOF (UEMOA) et XAF (CEMAC). La sélection d’un pays ne signifie pas que ses paiements sont déjà activés : les opérateurs doivent être confirmés et configurés avec SasPay avant toute transaction.</p>
+  <button type="button" class="country-trigger" onclick="toggleCountryPicker('withdraw-country-menu')" aria-expanded="false"><span><small>PAYS SÉLECTIONNÉ</small><strong id="withdraw-country-label">🇹🇬 Togo</strong></span><b>⌄</b></button>
+  <div class="country-menu hidden" id="withdraw-country-menu">
+  <button type="button" data-country="Bénin" data-flag="🇧🇯" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇧🇯 Bénin <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Burkina Faso" data-flag="🇧🇫" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇧🇫 Burkina Faso <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Côte d’Ivoire" data-flag="🇨🇮" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇨🇮 Côte d’Ivoire <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Guinée-Bissau" data-flag="🇬🇼" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇬🇼 Guinée-Bissau <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Mali" data-flag="🇲🇱" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇲🇱 Mali <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Niger" data-flag="🇳🇪" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇳🇪 Niger <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Sénégal" data-flag="🇸🇳" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇸🇳 Sénégal <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Togo" data-flag="🇹🇬" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇹🇬 Togo <small class="country-currency">XOF</small></button>
+  <button type="button" data-country="Cameroun" data-flag="🇨🇲" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇨🇲 Cameroun <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="République centrafricaine" data-flag="🇨🇫" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇨🇫 République centrafricaine <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Tchad" data-flag="🇹🇩" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇹🇩 Tchad <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Congo (Brazzaville)" data-flag="🇨🇬" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇨🇬 Congo (Brazzaville) <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Guinée équatoriale" data-flag="🇬🇶" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇬🇶 Guinée équatoriale <small class="country-currency">XAF</small></button>
+  <button type="button" data-country="Gabon" data-flag="🇬🇦" data-currency="XAF" onclick="selectCountry(this,'withdraw')">🇬🇦 Gabon <small class="country-currency">XAF</small></button>
+ </div>
+ </div>
+ <label for="withdraw-provider">Opérateur de réception</label><select id="withdraw-provider" class="field"><option value="TMoney">TMoney</option><option value="Moov Money">Moov Money</option></select>
  <label for="withdraw-phone">Numéro de réception</label><input id="withdraw-phone" class="field" inputmode="tel" placeholder="Numéro Mobile Money" required>
  <label for="withdraw-amount">Montant (FCFA)</label><input id="withdraw-amount" class="field" type="number" min="2000" placeholder="Minimum 2 000" required>
- <div class="payment-note"><span>ⓘ</span> Le montant sera réservé sur votre solde jusqu’à validation de la demande.</div>
+ <div class="payment-note" id="withdraw-country-note"><span>ⓘ</span> Les retraits sont actuellement disponibles uniquement au Togo. Le montant sera réservé jusqu’à validation de la demande.</div>
  <button class="btn btn-primary btn-block" onclick="submitWithdrawal()">Envoyer la demande →</button><p id="withdraw-message" class="notice" role="status"></p></div>
  <div class="section-title"><div><span class="eyebrow">SUIVI</span><h2>Historique des demandes</h2></div></div><div id="withdraw-history" class="list-card empty-state">Aucune demande enregistrée.</div>
 </section>
@@ -105,13 +144,45 @@
  <div class="form-card"><div class="section-title"><div><span class="eyebrow">INVITATION</span><h2>Votre lien de parrainage</h2></div></div><p class="muted">Partagez ce lien pour inviter une personne à créer son compte.</p><div id="my-referral-link" class="referral-link">—</div><button class="btn btn-primary btn-block" onclick="shareReferral()">Partager mon invitation →</button></div>
  <div class="section-title"><div><span class="eyebrow">VOTRE ÉQUIPE</span><h2>Mes filleuls</h2></div></div><div id="referral-members" class="list-card empty-state">Chargement…</div><div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Mes commissions</h2></div></div><div id="commission-history" class="list-card empty-state">Aucune commission enregistrée.</div>
 </section>
-<section id="page-profil" class="page hidden member-page">
- <div class="page-heading"><span class="eyebrow">PARAMÈTRES PERSONNELS</span><h1>Mon <em>profil</em></h1><p>Gérez les informations de votre compte.</p></div>
- <div class="profile-hero profile-identity"><div class="profile-avatar" id="profile-avatar">N</div><h2>Compte NOVESTRA</h2><span class="member-badge">✦ Espace membre sécurisé</span></div>
- <div class="balance-panel profile-account-card"><div class="profile-account-cell"><div class="balance-top"><span>▣ SOLDE DISPONIBLE</span><button class="eye-btn" onclick="toggleBalance()" aria-label="Afficher ou masquer le solde">◉</button></div><strong id="profile-balance">0 FCFA</strong><small>Portefeuille NOVESTRA</small></div><div class="profile-account-divider"></div><div class="profile-account-cell account-number"><span>NUMÉRO DE COMPTE</span><strong id="profile-phone">—</strong><small>Numéro utilisé à l’inscription</small></div><span class="balance-chip">● Sécurisé</span></div>
- <div class="wallet-action-row"><button onclick="guardPage('deposit')"><span>↓</span> Déposer</button><button onclick="guardPage('withdraw')"><span>↑</span> Retirer</button></div>
- <div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Historique financier</h2></div></div><div id="profile-history" class="list-card empty-state">Chargement…</div>
- <div class="form-card profile-details"><div class="profile-line"><span>Code de parrainage</span><b id="profile-code">—</b></div><div class="profile-line"><span>Statut du compte</span><b class="green-text">Actif</b></div><button class="profile-option" onclick="guardPage('wallet')"><span class="option-icon">▣</span><span><b>Mon portefeuille</b><small>Solde et historique</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Le centre d’aide sera bientôt disponible.')"><span class="option-icon">?</span><span><b>Centre d’aide</b><small>Assistance NOVESTRA</small></span><strong>›</strong></button><button class="profile-option" onclick="showToast('Les paramètres de sécurité seront bientôt disponibles.')"><span class="option-icon">⌑</span><span><b>Sécurité</b><small>Protection du compte</small></span><strong>›</strong></button><button class="btn btn-danger btn-block" onclick="logout()">Se déconnecter <span>↗</span></button></div>
+<section id="page-profil" class="page hidden member-page profile-reference">
+ <div class="page-heading"><span class="eyebrow">ESPACE PERSONNEL</span><h1>Mon <em>profil</em></h1><p>Retrouvez vos informations et vos finances.</p></div>
+ <div class="profile-hero profile-identity">
+  <div class="profile-avatar" id="profile-avatar" aria-hidden="true">●</div>
+  <h2 id="profile-masked-phone">Membre NOVESTRA</h2>
+  <p class="profile-full-phone" id="profile-phone">—</p>
+  <span class="member-badge">★ Membre NOVESTRA</span>
+  <small class="profile-joined" id="profile-joined">Membre depuis —</small>
+ </div>
+ <div class="section-title profile-section-title"><div><span class="eyebrow">▣ MES FINANCES</span></div></div>
+ <div class="profile-finance-list">
+  <article class="profile-finance-card"><div><span>SOLDE DISPONIBLE</span><strong id="profile-balance">0 FCFA</strong></div><span class="profile-finance-icon finance-wallet">▣</span></article>
+  <article class="profile-finance-card"><div><span>TOTAL DÉPÔTS</span><strong id="profile-total-deposits">0 FCFA</strong></div><span class="profile-finance-icon finance-deposit">↓</span></article>
+  <article class="profile-finance-card"><div><span>TOTAL RETRAITS</span><strong id="profile-total-withdrawals">0 FCFA</strong></div><span class="profile-finance-icon finance-withdraw">↑</span></article>
+ </div>
+ <div class="section-title profile-section-title"><div><span class="eyebrow">▥ STATISTIQUES</span></div></div>
+ <div class="profile-stat-grid">
+  <article><strong id="profile-referral-count">0</strong><span>PARRAINAGES</span></article>
+  <article><strong id="profile-stat-deposits">0 F</strong><span>DÉPÔTS</span></article>
+  <article><strong id="profile-stat-withdrawals">0 F</strong><span>RETRAITS</span></article>
+ </div>
+ <div class="section-title profile-section-title"><div><span class="eyebrow">ϟ ACTIONS RAPIDES</span></div></div>
+ <div class="profile-quick-grid">
+  <button onclick="guardPage('deposit')"><span class="quick-deposit">▣</span><b>DÉPÔT</b></button>
+  <button onclick="guardPage('withdraw')"><span class="quick-withdraw">↗</span><b>RETRAIT</b></button>
+  <button onclick="guardPage('wallet')"><span class="quick-history">▤</span><b>HISTORIQUE</b></button>
+  <button onclick="guardPage('team')"><span class="quick-team">♧</span><b>ÉQUIPE</b></button>
+  <button onclick="guardPage('shop')"><span class="quick-shop">▣</span><b>BOUTIQUE</b></button>
+  <button onclick="showToast('Les informations de présentation de NOVESTRA seront bientôt disponibles.')"><span class="quick-about">i</span><b>À PROPOS</b></button>
+  <button onclick="showToast('Le support NOVESTRA sera bientôt disponible.')"><span class="quick-support">?</span><b>SUPPORT</b></button>
+  <button onclick="showToast('Les services bancaires ne sont pas encore disponibles.')"><span class="quick-bank">▥</span><b>BANQUE</b></button>
+ </div>
+ <div class="form-card profile-details">
+  <div class="profile-line"><span>Code de parrainage</span><b id="profile-code">—</b></div>
+  <div class="profile-line"><span>Statut du compte</span><b class="green-text">Actif</b></div>
+  <div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Historique financier</h2></div></div>
+  <div id="profile-history" class="list-card empty-state">Chargement…</div>
+ </div>
+ <button class="btn btn-danger btn-block profile-logout" onclick="logout()">⇥ Se déconnecter <span>→</span></button>
 </section>
 </main>
 <nav class="bottom-nav hidden" id="bottom-nav" aria-label="Navigation principale">
