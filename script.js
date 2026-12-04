@@ -121,8 +121,6 @@ function selectCountry(button,flow='deposit'){
  if($('withdraw-country-note')&&!isDeposit)$('withdraw-country-note').textContent='Pays : '+country+' · Devise : '+currency+'. Le retrait reste soumis à la validation de la demande.';
 }
 
-function selectProvider(button)
-
 function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider;selectedNetwork=button.dataset.network||'';const wrap=$('deposit-otp-wrap');if(wrap)wrap.classList.toggle('hidden',button.dataset.otp!=='1');const note=$('deposit-otp-instructions');if(note)note.textContent=button.dataset.otpInstructions||''}
 function setAmount(value,button){$('deposit-amount').value=value;document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'));button.classList.add('selected')}
 function clearAmountPreset(){document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'))}
@@ -156,7 +154,6 @@ async function continueDeposit(){
  }catch(e){setMessage('deposit-message',await edgeErrorMessage(e))}
  finally{if(button)button.disabled=false}
 }
-async function verifyDepositStatus(
 async function verifyDepositStatus(automatic=false){
  const id=window.NOVESTRA_ACTIVE_DEPOSIT_REQUEST;if(!id){showToast('Aucune demande de dépôt active.');return}
  const button=$('verify-deposit-button');if(button&&!automatic)button.disabled=true;
@@ -220,7 +217,6 @@ async function savePayoutAccount(){
  }catch(e){setMessage('payout-account-message',e.message||'Impossible d’enregistrer les coordonnées.')}
  finally{button.disabled=false}
 }
-async function loadWithdrawalHistory(){
 async function loadWithdrawalHistory(){
  const {data:{user}}=await client.auth.getUser();if(!user)return;
  const {data,error}=await client.from('withdrawal_requests').select('id,amount,status,provider,recipient_name,country_code,created_at,resolved_at,saspay_payout_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
