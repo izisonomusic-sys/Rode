@@ -237,7 +237,7 @@ async function savePayoutAccount(){
 }
 async function loadWithdrawalHistory(){
  const {data:{user}}=await client.auth.getUser();if(!user)return;
- const {data,error}=await client.from('withdrawal_requests').select('id,amount,status,provider,recipient_name,country_code,created_at,resolved_at,saspay_payout_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+ const {data,error}=await client.from('withdrawal_requests').select('id,amount,fee_amount,net_amount,status,provider,recipient_name,country_code,created_at,resolved_at,saspay_payout_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
  if(error){console.error(error);return}
  const box=$('withdraw-history');
  if(box)box.innerHTML=(data||[]).map(x=>{
