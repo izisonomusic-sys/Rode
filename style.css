@@ -56,3 +56,25 @@
 
 /* Bonus inscription et fenêtre communauté */
 .welcome-bonus{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;margin:0 0 20px;border:1px solid #b9e6d6;border-radius:16px;background:linear-gradient(110deg,#e8faf2,#f2fbff);color:#075d50}.welcome-bonus .bonus-star{font-size:25px;color:#07886f}.welcome-bonus b{display:block;font-weight:800;font-size:15px}.welcome-bonus small{display:block;margin-top:5px;line-height:1.45;color:#416c67}.community-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#061d29bb}.community-modal.hidden{display:none}.community-card{position:relative;width:min(100%,420px);padding:28px 22px 22px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 24px 70px #001b2a55}.community-close{position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:28px;color:#71818a}.community-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:17px;background:#087f72;color:white;font-size:28px;font-weight:800}.community-card h2{margin:0 0 8px;color:#102f3b}.community-card p{margin:0 0 20px;color:#64747b;line-height:1.5}.community-btn,.community-later{display:block;width:100%;padding:14px;margin-top:10px;border:0;border-radius:13px;font-weight:800}.community-btn.whatsapp{background:#087f4c;color:white}.community-btn.telegram{background:#1877bb;color:white}.community-later{background:#edf2f4;color:#304b56}
+
+/* NOVESTRA: hero photographique HD et actions à contraste renforcé */
+.promo-card{background-image:linear-gradient(90deg,rgba(4,35,51,.94) 0%,rgba(4,55,67,.82) 46%,rgba(4,55,67,.18) 100%),url("https://crrhospitality.com/wp-content/uploads/2024/01/Renewable-Energy-sources.jpg");background-size:cover;background-position:center 48%;border:1px solid rgba(255,255,255,.12);min-height:238px}
+.promo-art{display:none}
+.promo-copy{max-width:72%}
+.promo-kicker{color:#b9f5e2}
+.promo-copy h2{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+.promo-copy p{color:#f0fbfa}
+.promo-btn{background:#fff;color:#075f57;box-shadow:0 5px 18px rgba(0,0,0,.2)}
+.action-tile{border:1px solid rgba(12,43,55,.10);box-shadow:0 7px 18px rgba(15,44,54,.12);transition:transform .18s ease,box-shadow .18s ease}
+.action-tile:active{transform:translateY(1px)}
+.action-tile b{color:#102f3b;font-weight:900}
+.action-tile small{color:#294b56;font-weight:700}
+.tile-deposit{background:#c8f2df}
+.tile-deposit .tile-icon{background:#07864f;color:#fff}
+.tile-withdraw{background:#d5eaff}
+.tile-withdraw .tile-icon{background:#126bb5;color:#fff}
+.tile-history{background:#ffe8c2}
+.tile-history .tile-icon{background:#b96a00;color:#fff}
+.tile-team{background:#eadfff}
+.tile-team .tile-icon{background:#7040b5;color:#fff}
+@media(max-width:480px){.promo-card{min-height:220px;padding:20px 18px;background-position:56% center}.promo-copy{max-width:82%}.promo-copy h2{font-size:23px}.action-tile{min-height:98px;padding:12px 10px}}
