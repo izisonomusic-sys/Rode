@@ -169,7 +169,7 @@
 <section id="page-team" class="page hidden member-page">
  <div class="page-heading"><span class="eyebrow">COMMUNAUTÉ NOVESTRA</span><h1>Mon <em>équipe</em></h1><p>Invitez vos proches à découvrir NOVESTRA.</p></div>
  <div class="team-stats"><div class="team-stat"><strong id="team-invited">0</strong><small>Filleuls invités</small></div><div class="team-stat"><strong id="team-active">0</strong><small>Avec premier dépôt</small></div><div class="team-stat"><strong id="team-commissions">0 FCFA</strong><small>Commissions gagnées</small></div></div><div class="team-hero"><div class="team-icon">♧</div><span>VOTRE CODE PERSONNEL</span><strong id="my-referral-code">—</strong><button onclick="copyReferral()">Copier le code</button></div>
- <div class="form-card"><div class="section-title"><div><span class="eyebrow">INVITATION</span><h2>Votre lien de parrainage</h2></div></div><p class="muted">Partagez ce lien pour inviter une personne à créer son compte.</p><div id="my-referral-link" class="referral-link">—</div><button class="btn btn-primary btn-block" onclick="shareReferral()">Partager mon invitation →</button></div>
+ <div class="form-card"><div class="section-title"><div><span class="eyebrow">INVITATION</span><h2>Votre lien de parrainage</h2></div></div><p class="muted">Partagez ce lien pour inviter une personne à créer son compte.</p><div class="referral-link-row"><div id="my-referral-link" class="referral-link">—</div><button type="button" class="btn btn-copy-link" onclick="copyReferralLink()">Copier le lien</button></div><button class="btn btn-primary btn-block" onclick="shareReferral()">Partager mon invitation →</button></div>
  <div class="section-title"><div><span class="eyebrow">VOTRE ÉQUIPE</span><h2>Mes filleuls</h2></div></div><div id="referral-members" class="list-card empty-state">Chargement…</div><div class="section-title"><div><span class="eyebrow">VOTRE ACTIVITÉ</span><h2>Mes commissions</h2></div></div><div id="commission-history" class="list-card empty-state">Aucune commission enregistrée.</div>
 </section>
 <section id="page-profil" class="page hidden member-page profile-reference">
@@ -222,7 +222,7 @@
 </nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
-<script src="script.js?v=20261204-10"></script>
+<script src="script.js?v=20261204-11"></script>
 <div id="community-welcome" class="community-modal hidden" role="dialog" aria-modal="true" aria-labelledby="community-title"><div class="community-card"><button class="community-close" type="button" aria-label="Fermer" onclick="closeCommunityWelcome()">×</button><span class="community-mark">N</span><h2 id="community-title">Bienvenue chez NOVESTRA !</h2><p>Votre compte a été créé avec succès. Retrouvez bientôt nos actualités et notre communauté.</p><button type="button" class="community-btn whatsapp" onclick="showToast('Le lien WhatsApp sera ajouté prochainement.')">Rejoindre WhatsApp</button><button type="button" class="community-btn telegram" onclick="showToast('Le lien Telegram sera ajouté prochainement.')">Rejoindre Telegram</button><button type="button" class="community-later" onclick="closeCommunityWelcome()">Plus tard</button></div></div>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=11',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
 </body></html>
