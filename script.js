@@ -1,6 +1,6 @@
 const SUPABASE_URL=window.NOVESTRA_SUPABASE_URL, SUPABASE_KEY=window.NOVESTRA_SUPABASE_KEY;
 const client=window.supabase&&SUPABASE_URL&&SUPABASE_KEY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let currentSector='energie',selectedProvider='TMoney',selectedDepositNetwork='',selectedPayoutNetwork='',selectedCountry='Togo',selectedWithdrawalCountry='Togo',saspayMethods=[],balanceVisible=true,rawBalance=0,withdrawableBalance=0,toastTimer=null;
+let currentSector='energie',selectedProvider='',selectedDepositNetwork='',selectedPayoutNetwork='',selectedCountry='Togo',selectedWithdrawalCountry='Togo',saspayMethods=[],saspayMethodsLoaded=false,balanceVisible=true,rawBalance=0,withdrawableBalance=0,toastTimer=null;
 let activePage=null,pageStack=[];
 const $=id=>document.getElementById(id);
 let dailyRewardTimer=null;
@@ -83,17 +83,19 @@ function countryIso(country){return ({'Togo':'TG','Bénin':'BJ','Côte d’Ivoir
 function countryCurrency(code){return code==='CM'?'XAF':'XOF'}
 function countryName(code){return ({TG:'Togo',BJ:'Bénin',CI:'Côte d’Ivoire',SN:'Sénégal',BF:'Burkina Faso',CM:'Cameroun'})[code]||'Togo'}
 function countryFlag(code){return ({TG:'🇹🇬',BJ:'🇧🇯',CI:'🇨🇮',SN:'🇸🇳',BF:'🇧🇫',CM:'🇨🇲'})[code]||'🏳️'}
+function syncDepositButton(){const button=document.querySelector('#page-deposit button[onclick="continueDeposit()"]');if(button){const ready=saspayMethodsLoaded&&!!selectedDepositNetwork&&!!selectedProvider;button.disabled=!ready;button.textContent=ready?'Payer →':(saspayMethodsLoaded?'Aucun moyen disponible':'Chargement des moyens de paiement…');}}
 async function loadSasPayMethods(){
  if(!client)return;
+ saspayMethodsLoaded=false;syncDepositButton();
  try{
   const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'get_payment_methods'}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   saspayMethods=Array.isArray(data?.methods)?data.methods:[];
-  renderDepositMethods(selectedCountry);updatePayoutProviders();if(activePage==='bank')loadPayoutAccount();
+  saspayMethodsLoaded=true;renderDepositMethods(selectedCountry);updatePayoutProviders();syncDepositButton();if(activePage==='bank')loadPayoutAccount();
  }catch(e){
   console.error('Catalogue SasPay indisponible',e);
-  saspayMethods=[];
-  renderDepositMethods(selectedCountry);updatePayoutProviders();
+  saspayMethods=[];saspayMethodsLoaded=false;
+  renderDepositMethods(selectedCountry);updatePayoutProviders();syncDepositButton();
   const caption=$('provider-caption');
   if(caption)caption.textContent='Erreur SasPay : '+(e?.message||'réponse du catalogue illisible')+'. Les opérateurs ne sont pas affichés pour éviter de proposer un réseau incorrect.';
  }
@@ -104,6 +106,7 @@ function renderDepositMethods(country){
  if(caption)caption.textContent=items.length?'Moyens de paiement activés sur votre compte SasPay.':'Aucun moyen confirmé pour ce pays sur le compte marchand.';
  if(grid)grid.innerHTML=items.map((m,i)=>'<button type="button" class="operator '+(i===0?'selected':'')+'" data-provider="'+escapeHTML(m.provider)+'" data-network="'+escapeHTML(m.network)+'" data-otp="'+(m.otp_required?'1':'0')+'" data-otp-instructions="'+escapeHTML(m.otp_instructions||'')+'" onclick="selectProvider(this)"><span class="operator-logo '+(i===0?'tmoney':'moov')+'">'+escapeHTML(m.provider.slice(0,1))+'</span><b>'+escapeHTML(m.provider)+'</b><small>'+escapeHTML(country)+'</small></button>').join('')||'<p class="empty-state">Les moyens de paiement seront affichés après lecture du catalogue SasPay.</p>';
  selectedProvider=items[0]?.provider||'';selectedDepositNetwork=items[0]?.network||'';
+ syncDepositButton();
  const otp=$('deposit-otp-wrap');if(otp)otp.classList.toggle('hidden',!items[0]?.otp_required);
  const otpNote=$('deposit-otp-instructions');if(otpNote)otpNote.textContent=items[0]?.otp_instructions||'';
 }
@@ -127,7 +130,7 @@ function selectCountry(button,flow='deposit'){
  if($('withdraw-country-note')&&!isDeposit)$('withdraw-country-note').textContent='Pays : '+country+' · Devise : '+currency+'. Le retrait reste soumis à la validation de la demande.';
 }
 
-function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider;selectedDepositNetwork=button.dataset.network||'';const wrap=$('deposit-otp-wrap');if(wrap)wrap.classList.toggle('hidden',button.dataset.otp!=='1');const note=$('deposit-otp-instructions');if(note)note.textContent=button.dataset.otpInstructions||''}
+function selectProvider(button){document.querySelectorAll('.operator').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');selectedProvider=button.dataset.provider;selectedDepositNetwork=button.dataset.network||'';syncDepositButton();const wrap=$('deposit-otp-wrap');if(wrap)wrap.classList.toggle('hidden',button.dataset.otp!=='1');const note=$('deposit-otp-instructions');if(note)note.textContent=button.dataset.otpInstructions||''}
 function setAmount(value,button){$('deposit-amount').value=value;document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'));button.classList.add('selected')}
 function clearAmountPreset(){document.querySelectorAll('.amount-grid button').forEach(x=>x.classList.remove('selected'))}
 async function continueDeposit(){
@@ -135,7 +138,7 @@ async function continueDeposit(){
  const first=$('deposit-first-name').value.trim(),last=$('deposit-last-name').value.trim(),email=$('deposit-email').value.trim().toLowerCase();
  const country=countryIso(selectedCountry),otp=$('deposit-otp')?.value.trim()||'';
  if(!client){setMessage('deposit-message','Connexion à Supabase indisponible.');return}
- if(!country||!selectedDepositNetwork){setMessage('deposit-message','Aucun moyen de paiement confirmé pour ce pays sur le compte SasPay.');return}
+ if(!saspayMethodsLoaded||!country||!selectedDepositNetwork||!selectedProvider||!saspayMethods.some(m=>m.country===country&&m.network===selectedDepositNetwork&&m.provider===selectedProvider&&m.payin_enabled)){setMessage('deposit-message','Le catalogue SasPay n’est pas encore prêt ou aucun moyen de paiement actif n’est sélectionné. Attendez le chargement, puis choisissez un opérateur disponible.');syncDepositButton();return}
  if(!Number.isSafeInteger(amount)||amount<3000||amount>5000000){setMessage('deposit-message','Montant autorisé : 3 000 à 5 000 000.');return}
  if(first.length<2||last.length<2){setMessage('deposit-message','Saisissez votre prénom et votre nom.');return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage('deposit-message','Saisissez une adresse e-mail valide. SasPay l’exige pour créer le paiement.');return}
