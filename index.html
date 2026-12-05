@@ -16,7 +16,8 @@
   <div class="top-actions"><button class="icon-btn" aria-label="Notifications" onclick="showToast('Vous êtes à jour.')">♧</button><button class="avatar-mini" id="header-avatar" onclick="guardPage('profil')">N</button></div>
 </header>
 <main id="main-content">
-<section id="page-register" class="page auth-page">
+<div id="app-loading" class="app-loading" role="status" aria-live="polite"><span class="loading-mark">N</span><strong>NOVESTRA</strong><span class="loading-message">Restauration de votre session…</span><span class="loading-spinner" aria-hidden="true"></span></div>
+<section id="page-register" class="page auth-page hidden">
  <div class="auth-visual"><div class="visual-brand"><span class="brand-symbol">N</span><b>NOVESTRA</b></div><div class="visual-copy"><span class="eyebrow">INVESTIR • CONSTRUIRE • PROSPÉRER</span><h1>Créer un compte<br><em>NOVESTRA</em></h1><p>Rejoignez votre espace personnel et construisez la suite avec nous.</p></div><div class="visual-foot">INVESTIR • CONSTRUIRE • PROSPÉRER</div></div>
  <div class="auth-card"><div class="welcome-bonus"><span class="bonus-star">✦</span><div><b>Bonus de bienvenue : 1 000 FCFA</b></div></div><div class="auth-heading"><span class="eyebrow">COMMENCEZ ICI</span><h2>Créer mon compte</h2><p>Quelques informations pour ouvrir votre espace NOVESTRA.</p></div>
  <form id="register-form" onsubmit="event.preventDefault();register()">
@@ -223,7 +224,7 @@
 </nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
-<script src="script.js?v=20261205-01"></script>
+<script src="script.js?v=20261205-02"></script>
 <div id="community-welcome" class="community-modal hidden" role="dialog" aria-modal="true" aria-labelledby="community-title"><div class="community-card"><button class="community-close" type="button" aria-label="Fermer" onclick="closeCommunityWelcome()">×</button><span class="community-mark">N</span><h2 id="community-title">Bienvenue chez NOVESTRA !</h2><p>Votre compte a été créé avec succès. Retrouvez bientôt nos actualités et notre communauté.</p><button type="button" class="community-btn whatsapp" onclick="showToast('Le lien WhatsApp sera ajouté prochainement.')">Rejoindre WhatsApp</button><button type="button" class="community-btn telegram" onclick="showToast('Le lien Telegram sera ajouté prochainement.')">Rejoindre Telegram</button><button type="button" class="community-later" onclick="closeCommunityWelcome()">Plus tard</button></div></div>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=17',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=18',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
 </body></html>
