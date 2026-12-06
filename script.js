@@ -69,11 +69,11 @@ async function loadAdminWithdrawals(){
  box.innerHTML=rows.map(w=>{
   const processing=w.status==='processing';
   const state=processing?'Versement en cours / à vérifier':'En attente de validation';
-  return '<article class="admin-project-row"><div><b>'+escapeHTML(money(w.amount))+' · '+escapeHTML(w.member_phone||'Membre')+'</b><small>'+escapeHTML(w.recipient_name||'')+' · '+escapeHTML(w.provider||'')+' · '+escapeHTML(w.phone_number||'')+'</small><small>'+escapeHTML(w.saspay_network||'')+' · '+escapeHTML(w.country_code||'')+' · Net à envoyer : '+escapeHTML(money(w.net_amount||0))+' · Frais : '+escapeHTML(money(w.fee_amount||0))+'</small><small>'+escapeHTML(state)+' · '+escapeHTML(new Date(w.created_at).toLocaleString('fr-FR'))+'</small></div><div class="admin-withdraw-actions"><button class="btn btn-primary" onclick="adminApproveWithdrawal(\''+escapeHTML(w.id)+'\')">'+(processing?'Reprendre / vérifier':'Approuver et envoyer via SasPay')+'</button>'+(processing?'':'<button class="btn btn-ghost" onclick="adminRejectWithdrawal(\''+escapeHTML(w.id)+'\')">Refuser et rembourser</button>')+'</div></article>';
+  return '<article class="admin-project-row"><div><b>'+escapeHTML(money(w.amount))+' · '+escapeHTML(w.member_phone||'Membre')+'</b><small>'+escapeHTML(w.recipient_name||'')+' · '+escapeHTML(w.provider||'')+' · '+escapeHTML(w.phone_number||'')+'</small><small>'+escapeHTML(w.saspay_network||'')+' · '+escapeHTML(w.country_code||'')+' · Net à envoyer : '+escapeHTML(money(w.net_amount||0))+' · Frais : '+escapeHTML(money(w.fee_amount||0))+'</small><small>'+escapeHTML(state)+' · '+escapeHTML(new Date(w.created_at).toLocaleString('fr-FR'))+'</small></div><div class="admin-withdraw-actions"><button class="btn btn-primary" onclick="adminApproveWithdrawal(\''+escapeHTML(w.id)+'\',this)">'+(processing?'Reprendre / vérifier':'Approuver et envoyer via SasPay')+'</button>'+(processing?'':'<button class="btn btn-ghost" onclick="adminRejectWithdrawal(\''+escapeHTML(w.id)+'\')">Refuser et rembourser</button>')+'</div></article>';
  }).join('')||'<div class="empty-state">Aucun retrait en attente.</div>';
 }
-async function adminApproveWithdrawal(id){
- const button=event?.currentTarget;if(button)button.disabled=true;
+async function adminApproveWithdrawal(id,button){
+ if(button)button.disabled=true;
  try{
   const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'admin_approve_withdrawal',request_id:id}});
   if(error)throw new Error(await edgeErrorMessage(error));
