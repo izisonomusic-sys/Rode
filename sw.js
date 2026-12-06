@@ -1,4 +1,4 @@
-const CACHE_NAME='novestra-shell-v23';
+const CACHE_NAME='novestra-shell-v24';
 const APP_SHELL=['./','./index.html','./script.js?v=20261206-04','./config.js?v=20261204-8','./style.css?v=20261205-01','./manifest.webmanifest?v=20261204-8','./icons/icon-192.svg','./icons/icon-512.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
