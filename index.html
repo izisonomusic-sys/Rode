@@ -127,7 +127,7 @@
  <button class="btn btn-ghost btn-block" onclick="showPage('deposit')">Modifier les informations</button>
 </section>
 <section id="page-withdraw" class="page hidden member-page">
- <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Retrait minimum : 2 000 FCFA. Les dépôts non investis et le bonus de bienvenue bloqué ne sont pas retirables. Les gains disponibles peuvent être demandés au retrait après validation de l’administrateur.</p></div>
+ <div class="page-heading"><span class="eyebrow">PORTEFEUILLE</span><h1>Demande de <em>retrait</em></h1><p>Retrait minimum : 2 000 FCFA. Les dépôts non investis et le bonus bloqués ne sont pas retirables. Les gains disponibles peuvent être demandés au retrait après validation de l’administrateur.</p></div>
  <div class="deposit-summary"><span>Solde disponible</span><strong id="withdraw-balance">0 FCFA</strong></div>
  <div class="form-card"><div class="step-heading"><span class="step-number">1</span><div><b>Pays de réception</b><small>Sélectionnez votre pays.</small></div></div>
  <div class="country-picker" id="withdraw-country-picker">
@@ -144,7 +144,7 @@
  <label for="withdraw-provider">Opérateur de réception (modifiable)</label><select id="withdraw-provider" class="field" onchange="updateWithdrawalProviders()"><option value="">Chargement des opérateurs…</option></select>
  <div id="withdraw-account-details" class="withdraw-account-details payment-note">Chargement du compte enregistré…</div><label for="withdraw-phone">Numéro de réception (modifiable)</label><input id="withdraw-phone" class="field" inputmode="tel" autocomplete="tel" placeholder="Numéro du compte enregistré" disabled>
  <label for="withdraw-amount">Montant demandé (FCFA)</label><input id="withdraw-amount" class="field" type="number" min="2000" step="1" placeholder="Minimum 2 000" oninput="updateWithdrawalFeePreview()" required><div id="withdraw-fee-preview" class="payment-note"><span>ⓘ</span> Frais de retrait : 10 %. Saisissez un montant pour voir le montant net à recevoir.</div>
- <div class="payment-note" id="withdraw-country-note"><span>ⓘ</span> Le retrait utilise le nom du titulaire enregistré. Vous pouvez modifier l’opérateur et le numéro. Les dépôts non investis et le bonus de bienvenue bloqué restent réservés ; les gains disponibles sont soumis à l’approbation de l’administrateur.</div>
+ <div class="payment-note" id="withdraw-country-note"><span>ⓘ</span> Le retrait utilise le nom du titulaire enregistré. Vous pouvez modifier l’opérateur et le numéro. Les dépôts non investis et le bonus bloqués restent réservés ; les gains disponibles sont soumis à l’approbation de l’administrateur.</div>
  <button class="btn btn-primary btn-block" onclick="submitWithdrawal()">Envoyer la demande →</button><p id="withdraw-message" class="notice" role="status"></p></div>
  <div class="form-card saved-payout-summary"><div class="section-title"><div><span class="eyebrow">COMPTE DE RÉCEPTION</span><h2>Compte enregistré</h2></div></div><div id="withdraw-payout-summary">Chargement des coordonnées…</div><button class="btn btn-ghost btn-block" onclick="guardPage('bank')">Modifier mon compte de réception</button></div><div class="section-title"><div><span class="eyebrow">SUIVI</span><h2>Historique des demandes</h2></div></div><div id="withdraw-history" class="list-card empty-state">Aucune demande enregistrée.</div>
 </section>
