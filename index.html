@@ -141,7 +141,7 @@
   <button type="button" data-country="Burkina Faso" data-flag="🇧🇫" data-currency="XOF" onclick="selectCountry(this,'withdraw')">🇧🇫 Burkina Faso <small>XOF</small></button>
  </div>
  </div>
- <input id="withdraw-provider" type="hidden" value="TMoney">
+ <label for="withdraw-provider">Opérateur de réception (modifiable)</label><select id="withdraw-provider" class="field" onchange="updateWithdrawalProviders()"><option value="">Chargement des opérateurs…</option></select>
  <div id="withdraw-account-details" class="withdraw-account-details payment-note">Chargement du compte enregistré…</div><label for="withdraw-phone">Numéro de réception (modifiable)</label><input id="withdraw-phone" class="field" inputmode="tel" autocomplete="tel" placeholder="Numéro du compte enregistré" disabled>
  <label for="withdraw-amount">Montant demandé (FCFA)</label><input id="withdraw-amount" class="field" type="number" min="2000" step="1" placeholder="Minimum 2 000" oninput="updateWithdrawalFeePreview()" required><div id="withdraw-fee-preview" class="payment-note"><span>ⓘ</span> Frais de retrait : 10 %. Saisissez un montant pour voir le montant net à recevoir.</div>
  <div class="payment-note" id="withdraw-country-note"><span>ⓘ</span> Le retrait sera envoyé sur le compte enregistré dans la rubrique Banque. Le montant est réservé jusqu’à validation.</div>
@@ -229,7 +229,7 @@
 </nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
-<script src="script.js?v=20261206-01"></script>
+<script src="script.js?v=20261206-02"></script>
 <div id="community-welcome" class="community-modal hidden" role="dialog" aria-modal="true" aria-labelledby="community-title"><div class="community-card"><button class="community-close" type="button" aria-label="Fermer" onclick="closeCommunityWelcome()">×</button><span class="community-mark">N</span><h2 id="community-title">Bienvenue chez NOVESTRA !</h2><p>Votre compte a été créé avec succès. Retrouvez bientôt nos actualités et notre communauté.</p><button type="button" class="community-btn whatsapp" onclick="showToast('Le lien WhatsApp sera ajouté prochainement.')">Rejoindre WhatsApp</button><a class="community-btn telegram" href="https://t.me/novestraplatefome" target="_blank" rel="noopener noreferrer">Rejoindre Telegram</a><button type="button" class="community-later" onclick="closeCommunityWelcome()">Plus tard</button></div></div>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=18',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
 </body></html>
