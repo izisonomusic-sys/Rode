@@ -119,6 +119,12 @@ function updatePayoutProviders(){
  selectedPayoutNetwork=items.find(m=>m.provider===select.value)?.network||items[0]?.network||'';
  const note=$('payout-method-note');if(note)note.textContent=items.length?'Méthodes de retrait listées par SasPay pour votre compte marchand.':'Aucun moyen de retrait confirmé pour ce pays.';
 }
+function updateWithdrawalProviders(){
+ const country=countryIso(selectedWithdrawalCountry||'Togo'),items=saspayMethods.filter(x=>x.country===country&&x.payout_enabled),select=$('withdraw-provider');if(!select)return;
+ const previous=select.value;select.innerHTML=items.map(m=>'<option value="'+escapeHTML(m.provider)+'">'+escapeHTML(m.provider)+'</option>').join('');
+ if(items.some(m=>m.provider===previous))select.value=previous;
+ if(!items.length)select.innerHTML='<option value="">Aucun opérateur disponible</option>';
+}
 function selectCountry(button,flow='deposit'){
  const country=button.dataset.country,flag=button.dataset.flag||'🏳️',currency=button.dataset.currency||'XOF',code=countryIso(country);
  const isDeposit=flow==='deposit';
@@ -126,7 +132,7 @@ function selectCountry(button,flow='deposit'){
  else{selectedWithdrawalCountry=country;if($('withdraw-country-label'))$('withdraw-country-label').textContent=flag+' '+country;}
  const menu=$(flow+'-country-menu');if(menu)menu.classList.add('hidden');
  const trigger=menu?.parentElement.querySelector('.country-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');
- if(!isDeposit){const countrySelect=$('payout-country');if(countrySelect){countrySelect.value=code;updatePayoutProviders();}}
+ if(!isDeposit){const countrySelect=$('payout-country');if(countrySelect){countrySelect.value=code;updatePayoutProviders();}updateWithdrawalProviders();}
  if($('withdraw-country-note')&&!isDeposit)$('withdraw-country-note').textContent='Pays : '+country+' · Devise : '+currency+'. Le retrait reste soumis à la validation de la demande.';
 }
 
@@ -203,12 +209,13 @@ async function submitWithdrawal(){
  const fee=Math.round(amount*0.10),net=amount-fee;setMessage('withdraw-message','Enregistrement de votre demande : frais '+money(fee)+', montant net à recevoir '+money(net)+'…');
  let phoneWasUpdated=false;
  try{
-  if(phone!==account.phone_number){const {data:{user}}=await client.auth.getUser();const {error:updateError}=await client.from('payout_accounts').update({phone_number:phone,updated_at:new Date().toISOString()}).eq('user_id',user.id);if(updateError)throw updateError;phoneWasUpdated=true;}
+  const provider=$('withdraw-provider')?.value||account.provider,method=saspayMethods.find(x=>x.country===account.country_code&&x.provider===provider&&x.payout_enabled);if(!method)throw new Error('Cet opérateur n’est pas disponible pour les retraits dans ce pays.');
+  if(phone!==account.phone_number||provider!==account.provider){const {data:{user}}=await client.auth.getUser();const {error:updateError}=await client.from('payout_accounts').update({provider,phone_number:phone,saspay_network:method.network,currency_code:method.currency||account.currency_code,updated_at:new Date().toISOString()}).eq('user_id',user.id);if(updateError)throw updateError;phoneWasUpdated=true;}
   const {data,error}=await client.rpc('request_withdrawal',{p_amount:amount});if(error)throw error;
   setMessage('withdraw-message','Votre demande a été enregistrée. Titulaire : '+account.recipient_name+'. Numéro utilisé : '+phone+'. Montant demandé : '+money(amount)+'. Frais (10 %) : '+money(fee)+'. Montant net à recevoir : '+money(net)+'. Référence : '+data,'success');
   await loadPayoutAccount();await loadDashboard();await loadWithdrawalHistory();
  }catch(e){
-  if(phoneWasUpdated){const {data:{user}}=await client.auth.getUser();const {error:rollbackError}=await client.from('payout_accounts').update({phone_number:account.phone_number}).eq('user_id',user.id);if(rollbackError)console.error('Restauration du numéro enregistré impossible :',rollbackError);}
+  if(phoneWasUpdated){const {data:{user}}=await client.auth.getUser();const {error:rollbackError}=await client.from('payout_accounts').update({provider:account.provider,phone_number:account.phone_number,saspay_network:account.saspay_network,currency_code:account.currency_code}).eq('user_id',user.id);if(rollbackError)console.error('Restauration des coordonnées enregistrées impossible :',rollbackError);}
   setMessage('withdraw-message',e.message||'Impossible d’enregistrer le retrait.');
  }finally{if(button)button.disabled=false}
 }
@@ -224,11 +231,13 @@ async function loadPayoutAccount(){
   if($('withdraw-country-label'))$('withdraw-country-label').textContent=countryFlag(data.country_code)+' '+selectedWithdrawalCountry;
   if($('payout-country'))$('payout-country').value=data.country_code;
   updatePayoutProviders();
+  updateWithdrawalProviders();
   if($('payout-provider'))$('payout-provider').value=data.provider;
+  if($('withdraw-provider'))$('withdraw-provider').value=data.provider;
   if($('payout-name'))$('payout-name').value=data.recipient_name;
   if($('payout-phone'))$('payout-phone').value=data.phone_number;
   if(phoneField){phoneField.value=data.phone_number;phoneField.disabled=false;}
-  if(details)details.innerHTML='<b>Titulaire : '+escapeHTML(data.recipient_name)+'</b><span>Opérateur : '+escapeHTML(data.provider)+'</span><span>Pays : '+escapeHTML(data.country_code)+'</span><small>Vous pouvez modifier le numéro ci-dessous. Le nom et l’opérateur enregistrés restent inchangés.</small>';
+  if(details)details.innerHTML='<b>Titulaire : '+escapeHTML(data.recipient_name)+'</b><span>Opérateur : '+escapeHTML(data.provider)+'</span><span>Pays : '+escapeHTML(data.country_code)+'</span><small>Vous pouvez modifier l’opérateur et le numéro ci-dessous. Seul le nom du titulaire reste inchangé.</small>';
  }else{
   if(phoneField){phoneField.value='';phoneField.disabled=true;}
   if(details)details.textContent='Aucun compte enregistré. Ajoutez d’abord vos coordonnées dans la rubrique Banque.';
