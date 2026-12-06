@@ -192,22 +192,25 @@ function updateWithdrawalFeePreview(){
  box.innerHTML='<span>ⓘ</span> Montant demandé : <b>'+escapeHTML(money(amount))+'</b> · Frais (10 %) : <b>'+escapeHTML(money(fee))+'</b> · Vous recevrez : <b>'+escapeHTML(money(net))+'</b>.';
 }
 async function submitWithdrawal(){
- const amount=Number($('withdraw-amount').value);
- const {data:account,error:accountError}=await client.from('payout_accounts').select('country_code,provider,saspay_network').maybeSingle();
+ const amount=Number($('withdraw-amount').value),phone=$('withdraw-phone')?.value.trim()||'';
+ const {data:account,error:accountError}=await client.from('payout_accounts').select('country_code,recipient_name,provider,phone_number,saspay_network,currency_code').maybeSingle();
  if(accountError||!account){setMessage('withdraw-message','Enregistrez d’abord votre compte de réception dans la rubrique Banque.');return}
  if(account.country_code!==countryIso(selectedWithdrawalCountry)){setMessage('withdraw-message','Le pays sélectionné ne correspond pas au compte enregistré. Modifiez d’abord votre compte de réception dans la rubrique Banque.');return}
  if(!account.saspay_network){setMessage('withdraw-message','La méthode de retrait de ce compte doit être confirmée dans le catalogue SasPay.');return}
+ if(!/^[+0-9 ()-]{7,22}$/.test(phone)){setMessage('withdraw-message','Vérifiez le numéro Mobile Money.');return}
  if(!Number.isSafeInteger(amount)||amount<2000){setMessage('withdraw-message','Retrait minimum : 2 000 FCFA. Saisissez un montant entier.');return}
  const button=document.querySelector('#page-withdraw button[onclick="submitWithdrawal()"]');if(button)button.disabled=true;
- const fee=Math.round(amount*0.10),net=amount-fee;
- setMessage('withdraw-message','Enregistrement de votre demande : frais '+money(fee)+', montant net à recevoir '+money(net)+'…');
+ const fee=Math.round(amount*0.10),net=amount-fee;setMessage('withdraw-message','Enregistrement de votre demande : frais '+money(fee)+', montant net à recevoir '+money(net)+'…');
+ let phoneWasUpdated=false;
  try{
-  const {data,error}=await client.rpc('request_withdrawal',{p_amount:amount});
-  if(error)throw error;
-  setMessage('withdraw-message','Votre demande a été enregistrée. Montant demandé : '+money(amount)+'. Frais (10 %) : '+money(fee)+'. Montant net à recevoir : '+money(net)+'. Elle apparaîtra dans le tableau de bord administrateur pour approbation. Référence : '+data,'success');
-  await loadDashboard();await loadWithdrawalHistory();
- }catch(e){setMessage('withdraw-message',e.message||'Impossible d’enregistrer le retrait.')}
- finally{if(button)button.disabled=false}
+  if(phone!==account.phone_number){const {data:{user}}=await client.auth.getUser();const {error:updateError}=await client.from('payout_accounts').update({phone_number:phone,updated_at:new Date().toISOString()}).eq('user_id',user.id);if(updateError)throw updateError;phoneWasUpdated=true;}
+  const {data,error}=await client.rpc('request_withdrawal',{p_amount:amount});if(error)throw error;
+  setMessage('withdraw-message','Votre demande a été enregistrée. Titulaire : '+account.recipient_name+'. Numéro utilisé : '+phone+'. Montant demandé : '+money(amount)+'. Frais (10 %) : '+money(fee)+'. Montant net à recevoir : '+money(net)+'. Référence : '+data,'success');
+  await loadPayoutAccount();await loadDashboard();await loadWithdrawalHistory();
+ }catch(e){
+  if(phoneWasUpdated){const {data:{user}}=await client.auth.getUser();const {error:rollbackError}=await client.from('payout_accounts').update({phone_number:account.phone_number}).eq('user_id',user.id);if(rollbackError)console.error('Restauration du numéro enregistré impossible :',rollbackError);}
+  setMessage('withdraw-message',e.message||'Impossible d’enregistrer le retrait.');
+ }finally{if(button)button.disabled=false}
 }
 async function loadPayoutAccount(){
  if(!client)return;
@@ -215,6 +218,7 @@ async function loadPayoutAccount(){
  if(error){console.error(error);return}
  const summary=data?'<div class="profile-line"><span>Titulaire</span><b>'+escapeHTML(data.recipient_name)+'</b></div><div class="profile-line"><span>Pays</span><b>'+escapeHTML(data.country_code)+'</b></div><div class="profile-line"><span>Opérateur</span><b>'+escapeHTML(data.provider)+'</b></div><div class="profile-line"><span>Numéro</span><b>'+escapeHTML(data.phone_number)+'</b></div>':'Aucun compte enregistré.';
  if($('payout-account-summary'))$('payout-account-summary').innerHTML=summary;if($('withdraw-payout-summary'))$('withdraw-payout-summary').innerHTML=summary;
+ const phoneField=$('withdraw-phone'),details=$('withdraw-account-details');
  if(data){
   selectedWithdrawalCountry=countryName(data.country_code);
   if($('withdraw-country-label'))$('withdraw-country-label').textContent=countryFlag(data.country_code)+' '+selectedWithdrawalCountry;
@@ -223,6 +227,11 @@ async function loadPayoutAccount(){
   if($('payout-provider'))$('payout-provider').value=data.provider;
   if($('payout-name'))$('payout-name').value=data.recipient_name;
   if($('payout-phone'))$('payout-phone').value=data.phone_number;
+  if(phoneField){phoneField.value=data.phone_number;phoneField.disabled=false;}
+  if(details)details.innerHTML='<b>Titulaire : '+escapeHTML(data.recipient_name)+'</b><span>Opérateur : '+escapeHTML(data.provider)+'</span><span>Pays : '+escapeHTML(data.country_code)+'</span><small>Vous pouvez modifier le numéro ci-dessous. Le nom et l’opérateur enregistrés restent inchangés.</small>';
+ }else{
+  if(phoneField){phoneField.value='';phoneField.disabled=true;}
+  if(details)details.textContent='Aucun compte enregistré. Ajoutez d’abord vos coordonnées dans la rubrique Banque.';
  }
 }
 async function savePayoutAccount(){
