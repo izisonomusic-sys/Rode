@@ -45,7 +45,7 @@
   <button class="action-tile tile-history" onclick="guardPage('activity')"><span class="tile-icon">✦</span><b>Activité</b><small>Récompenses et gains journaliers</small></button>
   <button class="action-tile tile-team" onclick="guardPage('team')"><span class="tile-icon">♧</span><b>Mon équipe</b><small>Inviter des membres</small></button>
  </div>
- <button class="support-banner" onclick="showToast('Le support NOVESTRA sera bientôt disponible.')"><span class="support-icon">?</span><span><b>Besoin d’aide ?</b><small>Notre équipe est à votre écoute.</small></span><strong>›</strong></button>
+ <button class="support-banner" onclick="showPage('support')"><span class="support-icon">?</span><span><b>Besoin d’aide ?</b><small>Notre équipe est à votre écoute.</small></span><strong>›</strong></button>
  <div class="section-title"><div><span class="eyebrow">DÉCOUVRIR</span><h2>Nos espaces</h2></div><button class="link-btn" onclick="guardPage('shop')">Tout voir →</button></div>
  <div class="mini-categories"><button onclick="guardPage('shop')"><span class="category-icon blue">▣</span>Projets</button><button onclick="guardPage('shop')"><span class="category-icon green">ϟ</span>Énergie</button><button onclick="guardPage('shop')"><span class="category-icon orange">✧</span>Industrie</button><button onclick="guardPage('team')"><span class="category-icon purple">♧</span>Équipe</button></div>
 </section>
@@ -142,7 +142,7 @@
  </div>
  </div>
  <input id="withdraw-provider" type="hidden" value="TMoney">
- <label for="withdraw-phone">Numéro de réception</label><input id="withdraw-phone" class="field" inputmode="tel" placeholder="Utilisez le compte enregistré" disabled>
+ <div id="withdraw-account-details" class="withdraw-account-details payment-note">Chargement du compte enregistré…</div><label for="withdraw-phone">Numéro de réception (modifiable)</label><input id="withdraw-phone" class="field" inputmode="tel" autocomplete="tel" placeholder="Numéro du compte enregistré" disabled>
  <label for="withdraw-amount">Montant demandé (FCFA)</label><input id="withdraw-amount" class="field" type="number" min="2000" step="1" placeholder="Minimum 2 000" oninput="updateWithdrawalFeePreview()" required><div id="withdraw-fee-preview" class="payment-note"><span>ⓘ</span> Frais de retrait : 10 %. Saisissez un montant pour voir le montant net à recevoir.</div>
  <div class="payment-note" id="withdraw-country-note"><span>ⓘ</span> Le retrait sera envoyé sur le compte enregistré dans la rubrique Banque. Le montant est réservé jusqu’à validation.</div>
  <button class="btn btn-primary btn-block" onclick="submitWithdrawal()">Envoyer la demande →</button><p id="withdraw-message" class="notice" role="status"></p></div>
@@ -160,6 +160,11 @@
  </div>
  <div class="form-card"><div class="section-title"><div><span class="eyebrow">COMPTE ACTUEL</span><h2>Coordonnées enregistrées</h2></div></div><div id="payout-account-summary" class="empty-state">Aucun compte enregistré.</div></div>
  <button class="btn btn-ghost btn-block" onclick="guardPage('withdraw')">Retour aux retraits</button>
+</section>
+<section id="page-support" class="page hidden member-page">
+ <div class="page-heading"><span class="eyebrow">ASSISTANCE NOVESTRA</span><h1>Notre <em>support</em></h1><p>Choisissez le canal par lequel vous souhaitez nous contacter.</p></div>
+ <div class="support-channel-card"><div class="support-channel-icon whatsapp-icon">W</div><div class="support-channel-copy"><b>WhatsApp</b><small>Notre assistance WhatsApp sera bientôt disponible.</small></div><span class="support-coming-soon">À venir</span></div>
+ <a class="support-channel-card telegram-channel" href="https://t.me/novestraplatefome" target="_blank" rel="noopener noreferrer"><div class="support-channel-icon telegram-icon">➤</div><div class="support-channel-copy"><b>Telegram</b><small>Rejoindre directement le groupe officiel NOVESTRA.</small></div><span class="support-channel-arrow">↗</span></a>
 </section>
 <section id="page-about" class="page hidden member-page">
  <div class="about-hero"><span class="eyebrow">DÉCOUVRIR NOVESTRA</span><h1>Construire des perspectives <em>durables.</em></h1><p>Un espace numérique consacré à la découverte de projets et au suivi des opérations de ses membres.</p></div>
@@ -224,7 +229,7 @@
 </nav>
 <div id="toast" class="toast" role="status"></div>
 </div>
-<script src="script.js?v=20261205-02"></script>
-<div id="community-welcome" class="community-modal hidden" role="dialog" aria-modal="true" aria-labelledby="community-title"><div class="community-card"><button class="community-close" type="button" aria-label="Fermer" onclick="closeCommunityWelcome()">×</button><span class="community-mark">N</span><h2 id="community-title">Bienvenue chez NOVESTRA !</h2><p>Votre compte a été créé avec succès. Retrouvez bientôt nos actualités et notre communauté.</p><button type="button" class="community-btn whatsapp" onclick="showToast('Le lien WhatsApp sera ajouté prochainement.')">Rejoindre WhatsApp</button><button type="button" class="community-btn telegram" onclick="showToast('Le lien Telegram sera ajouté prochainement.')">Rejoindre Telegram</button><button type="button" class="community-later" onclick="closeCommunityWelcome()">Plus tard</button></div></div>
+<script src="script.js?v=20261206-01"></script>
+<div id="community-welcome" class="community-modal hidden" role="dialog" aria-modal="true" aria-labelledby="community-title"><div class="community-card"><button class="community-close" type="button" aria-label="Fermer" onclick="closeCommunityWelcome()">×</button><span class="community-mark">N</span><h2 id="community-title">Bienvenue chez NOVESTRA !</h2><p>Votre compte a été créé avec succès. Retrouvez bientôt nos actualités et notre communauté.</p><button type="button" class="community-btn whatsapp" onclick="showToast('Le lien WhatsApp sera ajouté prochainement.')">Rejoindre WhatsApp</button><a class="community-btn telegram" href="https://t.me/novestraplatefome" target="_blank" rel="noopener noreferrer">Rejoindre Telegram</a><button type="button" class="community-later" onclick="closeCommunityWelcome()">Plus tard</button></div></div>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=18',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));}</script>
 </body></html>
