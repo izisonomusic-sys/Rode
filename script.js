@@ -59,6 +59,40 @@ async function loadAdminDashboard(){
  if(projects.error){$('admin-project-list').textContent=projects.error.message;return;}
  adminProjectRows=projects.data||[];
  $('admin-project-list').innerHTML=adminProjectRows.map(p=>'<article class="admin-project-row"><div><b>'+escapeHTML(p.name)+'</b><small>'+escapeHTML(p.category)+' · '+escapeHTML(money(p.price))+' · '+escapeHTML(p.duration_days)+' jours · Gain '+escapeHTML(money(p.total_return))+'</small><small>Statut : '+escapeHTML(p.publication_status||'draft')+'</small></div><button class="btn btn-ghost" onclick="editAdminProject('+Number(p.id)+')">Modifier</button></article>').join('')||'<div class="empty-state">Aucun projet créé.</div>';
+ await loadAdminWithdrawals();
+}
+async function loadAdminWithdrawals(){
+ const box=$('admin-withdrawal-list');if(!box)return;
+ const {data,error}=await client.rpc('admin_list_withdrawals_for_payout');
+ if(error){box.textContent=error.message;return;}
+ const rows=data||[];
+ box.innerHTML=rows.map(w=>{
+  const processing=w.status==='processing';
+  const state=processing?'Versement en cours / à vérifier':'En attente de validation';
+  return '<article class="admin-project-row"><div><b>'+escapeHTML(money(w.amount))+' · '+escapeHTML(w.member_phone||'Membre')+'</b><small>'+escapeHTML(w.recipient_name||'')+' · '+escapeHTML(w.provider||'')+' · '+escapeHTML(w.phone_number||'')+'</small><small>'+escapeHTML(w.saspay_network||'')+' · '+escapeHTML(w.country_code||'')+' · Net à envoyer : '+escapeHTML(money(w.net_amount||0))+' · Frais : '+escapeHTML(money(w.fee_amount||0))+'</small><small>'+escapeHTML(state)+' · '+escapeHTML(new Date(w.created_at).toLocaleString('fr-FR'))+'</small></div><div class="admin-withdraw-actions"><button class="btn btn-primary" onclick="adminApproveWithdrawal(\''+escapeHTML(w.id)+'\')">'+(processing?'Reprendre / vérifier':'Approuver et envoyer via SasPay')+'</button>'+(processing?'':'<button class="btn btn-ghost" onclick="adminRejectWithdrawal(\''+escapeHTML(w.id)+'\')">Refuser et rembourser</button>')+'</div></article>';
+ }).join('')||'<div class="empty-state">Aucun retrait en attente.</div>';
+}
+async function adminApproveWithdrawal(id){
+ const button=event?.currentTarget;if(button)button.disabled=true;
+ try{
+  const {data,error}=await client.functions.invoke('saspay-payments',{body:{action:'admin_approve_withdrawal',request_id:id}});
+  if(error)throw new Error(await edgeErrorMessage(error));
+  if(data?.error)throw new Error(data.error);
+  if(data?.final_status==='approved'||data?.status==='SUCCESS')showToast('SasPay a confirmé le versement. Retrait approuvé.');
+  else showToast(data?.message||'Demande transmise. Le retrait reste en cours de vérification.');
+  await loadAdminWithdrawals();await loadAdminDashboardStatsOnly();
+ }catch(e){showToast(e.message||'Échec de la validation SasPay.');await loadAdminWithdrawals();}
+ finally{if(button)button.disabled=false;}
+}
+async function adminRejectWithdrawal(id){
+ if(!confirm('Refuser ce retrait et rembourser le montant au membre ?'))return;
+ try{const {data,error}=await client.rpc('admin_resolve_withdrawal',{p_request_id:id,p_approved:false});if(error)throw error;showToast(data==='rejected'?'Retrait refusé et montant remboursé.':'Statut : '+data);await loadAdminWithdrawals();await loadAdminDashboardStatsOnly();}
+ catch(e){showToast(e.message||'Impossible de refuser ce retrait.');}
+}
+async function loadAdminDashboardStatsOnly(){
+ const {data,error}=await client.rpc('admin_dashboard_summary');if(error)return;
+ const x=data||{};const cards=[['Utilisateurs',x.users],['Dépôts en attente',x.deposits_pending],['Dépôts approuvés',x.deposits_approved],['Retraits en attente',x.withdrawals_pending],['Retraits approuvés',x.withdrawals_approved],['Projets',x.projects],['Investissements',x.investments],['Montant investi',money(x.invested_amount)],['Gains versés',money(x.paid_gains)]];
+ $('admin-stats').innerHTML=cards.map(c=>'<article><small>'+escapeHTML(c[0])+'</small><strong>'+escapeHTML(c[1]??0)+'</strong></article>').join('');
 }
 function updateAdminProjectTotal(){const d=Number($('admin-project-days')?.value),g=Number($('admin-project-daily')?.value);$('admin-project-total').value=d>0&&$('admin-project-daily').value!==''?Math.round(d*g*100)/100:'';}
 $('admin-project-days')?.addEventListener('input',updateAdminProjectTotal);$('admin-project-daily')?.addEventListener('input',updateAdminProjectTotal);
